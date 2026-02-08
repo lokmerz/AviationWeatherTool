@@ -1,9 +1,9 @@
 ﻿using AviationWeatherTool.Resources.Settings;
-using System.Diagnostics.Metrics;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
-using System.Numerics;
-using System.Reflection.Emit;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -49,13 +49,95 @@ namespace AviationWeatherTool.Views
             string sourcesPath = Path.Combine(basePath, "Sources.json");
 
             if (!File.Exists(settingsPath) || !File.Exists(sourcesPath))
+            {
+                Debug.WriteLine($"Settings load skipped. Missing file(s): {settingsPath} or {sourcesPath}.");
                 return;
+            }
 
-            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(settingsPath));
-            var sources = JsonSerializer.Deserialize<List<WeatherSource>>(File.ReadAllText(sourcesPath));
+            if (!TryLoadSettings(settingsPath, out var settings) || !TryLoadSources(sourcesPath, out var sources))
+            {
+                _selectedSource = null;
 
-            _selectedSource = sources.FirstOrDefault(s => s.Name == settings.SelectedSource);
+                return;
+            }
+
+            if (sources == null || sources.Count == 0)
+            {
+                Debug.WriteLine("Settings load failed. Sources list error.");
+                _selectedSource = null;
+                return;
+            }
+
+            var selectedSourceName = settings?.SelectedSource;
+            _selectedSource = sources.FirstOrDefault(s => s.Name == selectedSourceName) ?? sources[0];
         }
+
+        private static bool TryLoadSettings(string settingsPath, out AppSettings settings)
+        {
+            settings = null;
+
+            try
+            {
+                settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(settingsPath));
+            }
+            catch (JsonException ex)
+            {
+                Debug.WriteLine($"Failed to parse AppSettings.json: {ex.Message}");
+                return false;
+            }
+            catch (IOException ex)
+            {
+                Debug.WriteLine($"Failed to read AppSettings.json: {ex.Message}");
+                return false;
+            }
+
+            if (settings == null)
+            {
+                Debug.WriteLine("Failed to parse AppSettings.json: deserialized to null.");
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool TryLoadSources(string sourcesPath, out List<WeatherSource> sources)
+        {
+            sources = null;
+
+            try
+            {
+                sources = JsonSerializer.Deserialize<List<WeatherSource>>(File.ReadAllText(sourcesPath));
+            }
+            catch (JsonException ex)
+            {
+                Debug.WriteLine($"Failed to parse Sources.json: {ex.Message}");
+                return false;
+            }
+            catch (IOException ex)
+            {
+                Debug.WriteLine($"Failed to read Sources.json: {ex.Message}");
+                return false;
+            }
+
+            if (sources == null)
+            {
+                Debug.WriteLine("Failed to parse Sources.json: deserialized to null.");
+                return false;
+            }
+
+            var invalidSource = sources.FirstOrDefault(source =>
+                string.IsNullOrWhiteSpace(source?.Name) ||
+                string.IsNullOrWhiteSpace(source.MetarUrl) ||
+                string.IsNullOrWhiteSpace(source.TafUrl));
+            if (invalidSource != null)
+            {
+                Debug.WriteLine("Invalid source entry detected in Sources.json.");
+                return false;
+            }
+
+            return true;
+        }
+
 
 
 
@@ -101,18 +183,18 @@ namespace AviationWeatherTool.Views
                 try
                 {
                     if (ChbMetar.IsChecked == true)
-{
-    string metarUrl = _selectedSource.MetarUrl.Replace("{icao}", icao);
-    var metarResponse = await client.GetStringAsync(metarUrl);
-    TxtReport.AppendText(ExtractRawFromAdds(metarResponse) + Environment.NewLine);
-}
+                    {
+                        string metarUrl = _selectedSource.MetarUrl.Replace("{icao}", icao);
+                        var metarResponse = await client.GetStringAsync(metarUrl);
+                        TxtReport.AppendText(ExtractRawFromAdds(metarResponse) + Environment.NewLine);
+                    }
 
-if (ChbTaf.IsChecked == true)
-{
-    string tafUrl = _selectedSource.TafUrl.Replace("{icao}", icao);
-    var tafResponse = await client.GetStringAsync(tafUrl);
-    TxtReport.AppendText(ExtractRawFromAdds(tafResponse) + Environment.NewLine);
-}
+                    if (ChbTaf.IsChecked == true)
+                    {
+                        string tafUrl = _selectedSource.TafUrl.Replace("{icao}", icao);
+                        var tafResponse = await client.GetStringAsync(tafUrl);
+                        TxtReport.AppendText(ExtractRawFromAdds(tafResponse) + Environment.NewLine);
+                    }
 
 
                     TxtReport.AppendText(Environment.NewLine);
@@ -176,3 +258,4 @@ if (ChbTaf.IsChecked == true)
        
     }
 }
+
