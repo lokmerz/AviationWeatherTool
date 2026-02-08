@@ -1,0 +1,22 @@
+﻿[
+  {
+    "Name": "AviationWeather.gov Official API",
+    "MetarUrl": "https://aviationweather.gov/api/data/metar?ids={icao}&format=raw",
+    "TafUrl": "https://aviationweather.gov/api/data/taf?ids={icao}&format=raw"
+  },
+  {
+  "Name": "NOAA Aviation Weather (ADDS API)     (Backup1)",
+  "MetarUrl": "https://aviationweather.gov/adds/dataserver_current/httpparam?dataSource=metars&requestType=retrieve&format=xml&stationString={icao}&hoursBeforeNow=3",
+  "TafUrl": "https://aviationweather.gov/adds/dataserver_current/httpparam?dataSource=tafs&requestType=retrieve&format=xml&stationString={icao}&hoursBeforeNow=6"
+},
+  {
+    "Name": "NOAA Raw Text Files                              (Backup2)",
+    "MetarUrl": "https://tgftp.nws.noaa.gov/data/observations/metar/stations/{icao}.TXT",
+    "TafUrl": "https://tgftp.nws.noaa.gov/data/forecasts/taf/stations/{icao}.TXT"
+  },
+  {
+    "Name": "AviationWeather.gov New API               (Backup3)",
+    "MetarUrl": "https://aviationweather.gov/api/data/metar?ids={icao}&format=raw",
+    "TafUrl": "https://aviationweather.gov/api/data/taf?ids={icao}&format=raw"
+  }
+]

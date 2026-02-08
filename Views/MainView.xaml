@@ -1,0 +1,625 @@
+﻿<Window x:Class="AviationWeatherTool.Views.MainView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="Aviation Weather Tool"
+        Width="1927"
+        Height="900"
+        MinWidth="1400"
+        MinHeight="800"
+        Background="{StaticResource WindowBackground}"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Icon="/Resources/Icons/WeatherWorld.png">
+
+    <Window.Resources>
+
+        <!-- COLORS -->
+        <SolidColorBrush x:Key="AppBackground" Color="#1B1E23"/>
+        <SolidColorBrush x:Key="PanelBackground" Color="#252A33"/>
+        <SolidColorBrush x:Key="CellBackground" Color="#2E3440"/>
+        <SolidColorBrush x:Key="PrimaryText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SecondaryText" Color="#B0B7C3"/>
+        <SolidColorBrush x:Key="AccentGreen" Color="#4CD964"/>
+
+        <SolidColorBrush x:Key="TabBackground" Color="#252A33"/>
+        <SolidColorBrush x:Key="TabHover" Color="#2F3642"/>
+        <SolidColorBrush x:Key="TabSelected" Color="#252A33"/>
+        <SolidColorBrush x:Key="TabBorder" Color="#3A3F4B"/>
+
+        <!-- TEXT -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <!-- METAR TEXT STYLES -->
+        <SolidColorBrush x:Key="MetarLabelColor" Color="LightBlue"/>
+        <SolidColorBrush x:Key="MetarValueColor" Color="LightSeaGreen"/>
+        <SolidColorBrush x:Key="RawMetarColor" Color="White"/>
+
+        <Style x:Key="MetarLabelText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColorLimeGreen}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+
+        <Style x:Key="MetarValueText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Foreground" Value="{StaticResource MetarValueColor}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+
+        <!-- TAF TEXT STYLES -->
+        <SolidColorBrush x:Key="TafLabelColor" Color="LightBlue"/>
+        <SolidColorBrush x:Key="TafValueColor" Color="LightSeaGreen"/>
+        <SolidColorBrush x:Key="RawTafColor" Color="White"/>
+
+        <Style x:Key="TafLabelText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="{StaticResource TafLabelColor}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="0,0,0,0"/>
+        </Style>
+
+        <Style x:Key="TafValueText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="{StaticResource TafValueColor}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="10,0,0,0"/>
+        </Style>
+
+
+
+
+        <!-- CELL -->
+        <Style x:Key="CellBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CellBackground}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,5,0,10"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+
+        <!-- TAB ITEM STYLE -->
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Bd"
+                                Background="{StaticResource TabBackground}"
+                                BorderBrush="{StaticResource TabBorder}"
+                                BorderThickness="1,1,1,0"
+                                CornerRadius="6,6,0,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource TabHover}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource TabSelected}"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ICON BUTTON -->
+        <Style x:Key="TopIconButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="6,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TafProbBorderStyle"
+       TargetType="Border"
+       BasedOn="{StaticResource CellBorderStyle}">
+            <Setter Property="Background" Value="#33223344"/>
+            <Setter Property="BorderBrush" Value="Orange"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+        </Style>
+
+        <Style x:Key="TafProbTextStyle"
+       TargetType="TextBlock"
+       BasedOn="{StaticResource MetarValueText}">
+            <Setter Property="Foreground" Value="Orange"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource AppBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================= TOP BAR ================= -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelBackground}" Margin="-1,0,1,0">
+            <Canvas ClipToBounds="True">
+
+                <StackPanel Orientation="Horizontal"
+                            Canvas.Top="8" HorizontalAlignment="Center" VerticalAlignment="Top">
+
+                    <StackPanel.RenderTransform>
+                        <TranslateTransform x:Name="TopBarTransform"/>
+                    </StackPanel.RenderTransform>
+
+                    <Image Height="44"
+                           Width="53"
+                           Source="/Resources/Icons/P51Mustang.png"
+                           Margin="5,0,0,0" ToolTip="P51-Mustang"/>
+
+                    <TextBlock Text="Aviation Weather Tool"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               Margin="10,0,20,0" VerticalAlignment="Center" Foreground="#FF00ADE8"/>
+
+                    <Button Style="{StaticResource TopIconButton}" Content="🔄" ToolTip="Refresh All" VerticalContentAlignment="Stretch" Foreground="#FF34FB23"/>
+                    <Button x:Name="BtnSettings" Style="{StaticResource TopIconButton}" Content="⚙" ToolTip="Get Metar/Taf Report Settings" VerticalContentAlignment="Stretch" Click="BtnSettings_Click" Foreground="#FF00ADE8"/>
+                    <!--Button Style="{StaticResource TopIconButton}" Content="⭐" ToolTip="Favorites" VerticalContentAlignment="Stretch" FontSize="32"/>
+                    <Button Style="{StaticResource TopIconButton}" Content="🚪" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22"/-->
+                    <Button x:Name="BTNExit" Style="{StaticResource TopIconButton}" Content="❌" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22" Foreground="#FFBF1616" Click="BTNExit_Click"/>
+
+
+                </StackPanel>
+
+                <Canvas.Triggers>
+                    <EventTrigger RoutedEvent="Loaded">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="TopBarTransform"
+                                                 Storyboard.TargetProperty="X"
+                                                 From="1800"
+                                                 To="20"
+                                                 Duration="0:0:2"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Canvas.Triggers>
+
+            </Canvas>
+        </Border>
+
+        <!-- ================= TABS ================= -->
+        <TabControl Grid.Row="1"
+                    Margin="2"
+                    Background="{DynamicResource PanelBackground}"
+                    BorderThickness="0">
+
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="METAR"
+                   Foreground="DeepSkyBlue"
+                   FontWeight="Bold"/>
+                </TabItem.Header>
+
+                <Grid Margin="6">
+                    <Border Background="{DynamicResource PanelBackground}"
+                CornerRadius="6"
+                Padding="6">
+
+                        <DataGrid x:Name="MetarGrid"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserResizeRows="False"
+                                  IsReadOnly="True"
+                                  GridLinesVisibility="All"
+                                  HeadersVisibility="Column"
+                                  RowHeight="60"
+                                  FontSize="14"
+                                  Foreground="White"
+                                  Background="{DynamicResource PanelBackground}"
+                                  BorderThickness="0"
+                                  SelectionMode="Single"
+                                  SelectionUnit="FullRow"
+                                  ColumnWidth="SizeToHeader">
+
+
+                            <!-- ===== COLUMNS ===== -->
+
+                            <DataGrid.Columns>
+
+                                <!-- RAW -->
+                                <DataGridTextColumn Header="ICAO"
+                                        Binding="{Binding Icao}"
+                                        />
+
+                                <DataGridTextColumn Header="Date/Time"
+                                        Binding="{Binding Time}"
+                                        />
+
+                                <DataGridTextColumn Header="Report Modifier"
+                                        Binding="{Binding Modifier}"
+                                        />
+
+                                <DataGridTextColumn Header="Wind Direction And Speed"
+                                        Binding="{Binding Wind}"
+                                        />
+
+                                <DataGridTextColumn Header="Visibility"
+                                        Binding="{Binding Visibility}"
+                                        />
+
+                                <DataGridTextColumn Header="Runway Visual Range"
+                                        Binding="{Binding Rvr}"
+                                        />
+
+                                <DataGridTextColumn Header="Weather Phenomena"
+                                        Binding="{Binding Weather}"
+                                        />
+
+                                <DataGridTextColumn Header="Sky Condition"
+                                        Binding="{Binding Clouds}"
+                                        />
+
+                                <DataGridTextColumn Header="Temperature / Dew Point"
+                                        Binding="{Binding TempDew}"
+                                        />
+
+                                <DataGridTextColumn Header="QNH Pressure(Altimeter)"
+                                        Binding="{Binding Qnh}"
+                                        />
+
+                                <DataGridTextColumn Header="Trend"
+                                        Binding="{Binding Trend}"
+                                        />
+
+                                <DataGridTextColumn Header="Remarks"
+                                        Binding="{Binding Remarks}"
+                                        />
+
+                                <DataGridTextColumn Header="RAW METAR"
+                                        Binding="{Binding Raw}"
+                                        />
+
+                            </DataGrid.Columns>
+
+                        </DataGrid>
+
+                    </Border>
+                </Grid>
+            </TabItem>
+
+
+            <!-- ================= TAF ================= -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="TAF"
+                   Foreground="DeepSkyBlue"
+                   FontWeight="Bold"/>
+                </TabItem.Header>
+
+                <ScrollViewer Margin="5">
+
+                    <ItemsControl Margin="10">
+
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.Items>
+                            <sys:String>LDZD</sys:String>
+                            <sys:String>LDZA</sys:String>
+                            <sys:String>LIPZ</sys:String>
+                            <sys:String>EDDF</sys:String>
+                            <sys:String>LIPZ</sys:String>
+                            <sys:String>EDDF</sys:String>
+                        </ItemsControl.Items>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+
+                                <Border Background="{DynamicResource PanelBackground}"
+                            CornerRadius="10"
+                            Padding="12"
+                            Margin="8"
+                            Width="460">
+
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="220"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- HEADER -->
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Report Type" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="TAF" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Station ID" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="LDPL" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Date and Time" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="041126Z" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Valid Time Period" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="0412/0512" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Wind Direction and Speed" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="09012KT" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Visibility" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="5" Grid.Column="1" Text="9999" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Cloud Layer" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="6" Grid.Column="1" Text="BKN018" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Maximum Temperature" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="7" Grid.Column="1" Text="TX13/0413Z" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Minimum Temperature" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="8" Grid.Column="1" Text="TN08/0506Z" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="9" Grid.Column="0" Text="Probability" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="9" Grid.Column="1" Text="PROB30" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="10" Grid.Column="0" Text="Temporary Group" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="10" Grid.Column="1" Text="TEMPO 0412/0417" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="11" Grid.Column="0" Text="Weather" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="11" Grid.Column="1" Text="TSRA" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="12" Grid.Column="0" Text="Cloud Layer" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="12" Grid.Column="1" Text="BKN005" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="13" Grid.Column="0" Text="Cloud Layer" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="13" Grid.Column="1" Text="SCT020CB" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="14" Grid.Column="0" Text="Temporary Group" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="14" Grid.Column="1" Text="TEMPO 0412/0501" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="15" Grid.Column="0" Text="Wind" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="15" Grid.Column="1" Text="14018G30KT" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="16" Grid.Column="0" Text="Temporary Group" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="16" Grid.Column="1" Text="TEMPO 0415/0506" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="17" Grid.Column="0" Text="Visibility" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="17" Grid.Column="1" Text="4000" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="18" Grid.Column="0" Text="Weather" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="18" Grid.Column="1" Text="RA" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="19" Grid.Column="0" Text="Cloud Layer" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="19" Grid.Column="1" Text="OVC008" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="20" Grid.Column="0" Text="Temporary Group" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="20" Grid.Column="1" Text="TEMPO 0416/0421" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="21" Grid.Column="0" Text="Visibility" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="21" Grid.Column="1" Text="1500" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="22" Grid.Column="0" Text="Weather" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="22" Grid.Column="1" Text="+RA" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="23" Grid.Column="0" Text="Cloud Layer" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="23" Grid.Column="1" Text="OVC004" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="24" Grid.Column="0" Text="Becoming Group" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="24" Grid.Column="1" Text="BECMG 0502/0504" Style="{StaticResource TafValueText}"/>
+
+                                        <TextBlock Grid.Row="25" Grid.Column="0" Text="Wind" Style="{StaticResource TafLabelText}"/>
+                                        <TextBlock Grid.Row="25" Grid.Column="1" Text="24008KT" Style="{StaticResource TafValueText}"/>
+
+                                    </Grid>
+
+
+                                </Border>
+
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+
+                    </ItemsControl>
+
+                </ScrollViewer>
+            </TabItem>
+
+
+
+
+            <!-- REPORT -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="REPORT"
+                   Foreground="DeepSkyBlue"
+                   FontWeight="Bold"/>
+                </TabItem.Header>
+
+                <Grid Margin="12">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- ===== TOP CONTROLS ===== -->
+                    <Border Background="{DynamicResource PanelBackground}"
+                CornerRadius="8"
+                Padding="12"
+                Margin="0,0,0,10">
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- ICAO INPUT -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Input Airport ICAO Codes (comma separated - Example (LDZA,LDZD,LDPL,LIPZ) )"
+                   Style="{StaticResource MetarLabelText}"
+                   HorizontalAlignment="Left"/>
+
+                                <TextBox x:Name="TxtIcao"
+                 Height="34"
+                 FontSize="16"
+                 Margin="0,4,8,0"
+                 Background="{DynamicResource CellBackground}"
+                 Foreground="White"
+                 BorderThickness="0"
+                 Padding="8" CharacterCasing="Upper"/>
+                            </StackPanel>
+
+                            <!-- CHECKBOX METAR -->
+                            <CheckBox x:Name="ChbMetar"
+              Grid.Column="1"
+              Content="METAR"
+              Margin="10,22,10,0"
+              FontSize="15"
+              Foreground="{DynamicResource AccentGreen}"
+              IsChecked="True"
+              VerticalAlignment="Center"/>
+
+                            <!-- CHECKBOX TAF -->
+                            <CheckBox x:Name="ChbTaf"
+              Grid.Column="2"
+              Content="TAF"
+              Margin="0,22,14,0"
+              FontSize="15"
+              Foreground="{DynamicResource AccentGreen}"
+              IsChecked="True"
+              VerticalAlignment="Center"/>
+
+                            <!-- GET BUTTON -->
+                            <Button x:Name="BtnGet"
+                                    Style="{StaticResource FlatButtonStyle}"
+                                    Grid.Column="3"
+                                    Content="Get"
+                                    Margin="0,18,10,0"
+                                    Height="36"
+                                    Padding="18,0"
+                                    Width="70"
+                                    Click="BtnGet_Click"/>
+
+                            <!-- RESET ALL BUTTON -->
+                            <Button x:Name="BtnResetrAll"
+                                    Style="{StaticResource FlatButtonStyle}"
+                                    Grid.Column="4"
+                                    Content="Reset"
+                                    Margin="0,18,10,0"
+                                    Height="36"
+                                    Width="70"
+                                    Padding="18,0"
+                                    Click="BtnResetAll_Click"/>
+
+                            <!-- PRINT BUTTON -->
+                            <Button x:Name="BtnPrint"
+                                    Style="{StaticResource FlatButtonStyle}"
+                                    Grid.Column="5"
+                                    Content="Print"
+                                    Margin="0,18,0,0"
+                                    Height="36"
+                                    Width="70"
+                                    Padding="18,0"
+                                    Click="BtnPrint_Click"/>
+                        </Grid>
+
+
+                    </Border>
+
+                    <!-- ===== REPORT OUTPUT ===== -->
+                    <Border Grid.Row="1"
+                Background="{DynamicResource PanelBackground}"
+                CornerRadius="8"
+                Padding="10">
+
+                        <TextBox x:Name="TxtReport" AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto"
+                     Background="{DynamicResource CellBackground}"
+                     Foreground="{DynamicResource PrimaryText}"
+                     FontSize="15"
+                     BorderThickness="0"
+                     Padding="10"
+                     Text="REPORT OUTPUT WILL APPEAR HERE..."/>
+                    </Border>
+
+                </Grid>
+            </TabItem>
+
+
+        </TabControl>
+
+        <!-- ================= STATUS ================= -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource PanelBackground}"
+                Padding="6">
+            <TextBlock Text="Ready" Foreground="{DynamicResource AccentGreen}" VerticalAlignment="Center" FontSize="16" Padding="10,0,0,5"/>
+        </Border>
+
+    </Grid>
+</Window>
