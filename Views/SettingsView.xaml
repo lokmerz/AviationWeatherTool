@@ -88,14 +88,15 @@
                Margin="5,0,10,0"/>
 
                         <TextBox x:Name="TxtSearchIcao"
-             Width="300"
-             Height="25"
-             Background="#242A33"
-             Foreground="White"
-             FontSize="14"
-             TextAlignment="Center"
-             CharacterCasing="Upper"
-             Margin="1,0,10,0"/>
+                                     Width="300"
+                                     Height="25"
+                                     Background="#242A33"
+                                     Foreground="White"
+                                     FontSize="14"
+                                     TextAlignment="Center"
+                                     CharacterCasing="Upper"
+                                     Margin="1,0,10,0"
+                                 TextChanged="TxtSearchIcao_TextChanged"/>
 
                         <Button x:Name="BtnAddIcao"
                                 Style="{StaticResource FlatButtonStyle}"
@@ -129,10 +130,9 @@
                     <DataGrid Grid.Row="3"
                           AutoGenerateColumns="False"
                           HeadersVisibility="Column"
-                          SelectionUnit="FullRow"
-                          Margin="0,5,0,0">
+                          SelectionUnit="FullRow">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="ICAO" Width="70"/>
+                            <DataGridTextColumn Header="ICAO" Width="125"/>
                             <DataGridTextColumn Header="Name" Width="*"/>
                             <DataGridTextColumn Header="Country" Width="*"/>
                         </DataGrid.Columns>
@@ -164,13 +164,26 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <DataGrid AutoGenerateColumns="False"
-                          HeadersVisibility="Column"
-                          SelectionUnit="FullRow">
+                    <DataGrid x:Name="GridLoadAirports" AutoGenerateColumns="False"
+                                CanUserAddRows="False"
+                                CanUserResizeRows="False"
+                                IsReadOnly="True"
+                                GridLinesVisibility="All"
+                                HeadersVisibility="Column"
+                                RowHeight="60"
+                                FontSize="14"
+                                Foreground="White"
+                                Background="{DynamicResource PanelBackground}"
+                                BorderThickness="0"
+                                SelectionMode="Single"
+                                SelectionUnit="FullRow"
+                                ColumnWidth="SizeToHeader"
+                                IsTextSearchEnabled="True">
+                        
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="ICAO" Width="70"/>
-                            <DataGridTextColumn Header="Name" Width="*"/>
-                            <DataGridTextColumn Header="Country" Width="*"/>
+                            <DataGridTextColumn Header="ICAO" Binding="{Binding ICAO}" Width="125"/>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
 

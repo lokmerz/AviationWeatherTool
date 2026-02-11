@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
 namespace AviationWeatherTool.Resources.Settings
@@ -14,6 +15,7 @@ namespace AviationWeatherTool.Resources.Settings
 
         public int RefreshMinutes { get; set; }
 
+        private readonly string _cs =$"Data Source={Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "airports.sqlite")};";
 
     }
 }

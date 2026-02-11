@@ -112,6 +112,8 @@
         <!-- ===== Window Colours ===== -->
         <SolidColorBrush x:Key="WindowBackground" Color="#1B1E23"/>
 
+        <SolidColorBrush x:Key="PanelBackground" Color="#252A33"/>
+
 
 
 

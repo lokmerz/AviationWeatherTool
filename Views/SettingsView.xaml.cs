@@ -1,8 +1,10 @@
 ﻿using AviationWeatherTool.Resources.Settings;
+using Microsoft.Data.Sqlite;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 
@@ -12,6 +14,14 @@ namespace AviationWeatherTool.Views
     /// <summary>
     /// Interaction logic for Settings.xaml
     /// </summary>
+    /// 
+    public class AirportDto
+    {
+        public string ICAO { get; set; }
+        public string Name { get; set; }
+        public string Country { get; set; }
+    }
+
     public partial class Settings : Window
     {
         public Settings()
@@ -143,6 +153,56 @@ namespace AviationWeatherTool.Views
             {
                 e.CancelCommand();
             }
+        }
+
+        private readonly string _cs = $"Data Source={Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "airports.sqlite")};";
+
+
+        private List<AirportDto> SearchAirports(string text)
+        {
+            var list = new List<AirportDto>();
+
+            using var con = new SqliteConnection(_cs);
+            con.Open();
+
+            var cmd = con.CreateCommand();
+            cmd.CommandText = @"
+        SELECT ident, name AS country
+        FROM Airports, Countries
+        LEFT JOIN Countries c ON iso_country = c.code
+        WHERE ident LIKE @q
+           OR name LIKE @q
+           OR name LIKE @q
+        ORDER BY a.ident
+        LIMIT 100;
+    ";
+
+            cmd.Parameters.AddWithValue("@q", "%" + text + "%");
+
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                list.Add(new AirportDto
+                {
+                    ICAO = r.GetString(0),
+                    Name = r.GetString(1),
+                    Country = r.IsDBNull(2) ? "" : r.GetString(2)
+                });
+            }
+
+            return list;
+        }
+
+        private void TxtSearchIcao_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (TxtSearchIcao.Text.Length < 2)
+            {
+                GridLoadAirports.ItemsSource = null;
+                return;
+            }
+
+            var result = SearchAirports(TxtSearchIcao.Text);
+            GridLoadAirports.ItemsSource = result;
         }
 
 

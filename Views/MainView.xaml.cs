@@ -1,14 +1,17 @@
 ﻿using AviationWeatherTool.Resources.Settings;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace AviationWeatherTool.Views
 {
@@ -19,6 +22,8 @@ namespace AviationWeatherTool.Views
 
     {
         private WeatherSource _selectedSource;
+        private bool _metarColumnsSized;
+
 
         public MainView()
         {
@@ -174,6 +179,7 @@ namespace AviationWeatherTool.Views
             using HttpClient client = new HttpClient();
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0");
             client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
+            client.Timeout = TimeSpan.FromSeconds(10);
 
 
             foreach (var icao in icaos)
@@ -185,26 +191,91 @@ namespace AviationWeatherTool.Views
                     if (ChbMetar.IsChecked == true)
                     {
                         string metarUrl = _selectedSource.MetarUrl.Replace("{icao}", icao);
-                        var metarResponse = await client.GetStringAsync(metarUrl);
+                        var metarResponse = await FetchReportAsync(client, metarUrl, "METAR");
                         TxtReport.AppendText(ExtractRawFromAdds(metarResponse) + Environment.NewLine);
+                        TxtReport.AppendText(Environment.NewLine);
+
                     }
 
                     if (ChbTaf.IsChecked == true)
                     {
                         string tafUrl = _selectedSource.TafUrl.Replace("{icao}", icao);
-                        var tafResponse = await client.GetStringAsync(tafUrl);
+                        var tafResponse = await FetchReportAsync(client, tafUrl, "TAF");
                         TxtReport.AppendText(ExtractRawFromAdds(tafResponse) + Environment.NewLine);
                     }
 
 
                     TxtReport.AppendText(Environment.NewLine);
                 }
-                catch (HttpRequestException)
+                catch (TaskCanceledException ex)
                 {
-                    TxtReport.AppendText("No data available for this station.\n\n");
+                    //TxtReport.AppendText("No data available for this station.\n\n");
+                    Debug.WriteLine($"Request timed out for {icao}: {ex.Message}");
+                    TxtReport.AppendText("Request timed out. Please try again.\n\n");
+
                 }
+                catch (HttpRequestException ex)
+                {
+                    Debug.WriteLine($"Network error for {icao}: {ex.Message}");
+                    TxtReport.AppendText("Network error while fetching data.\n\n");
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Unexpected error for {icao}: {ex}");
+                    TxtReport.AppendText("Unexpected error while fetching data.\n\n");
+                }
+
             }
         }
+
+
+        private static async Task<string> FetchReportAsync(HttpClient client, string url, string reportLabel)
+        {
+            using var response = await client.GetAsync(url);
+            if (!response.IsSuccessStatusCode)
+            {
+                return $"{reportLabel} not available (HTTP {(int)response.StatusCode} {response.ReasonPhrase}).";
+            }
+
+            var payload = await response.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(payload))
+            {
+                return $"{reportLabel} not available (empty response).";
+            }
+
+            return ExtractRawFromAdds(payload);
+        }
+
+
+
+
+
+
+        private void MetarGrid_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (_metarColumnsSized)
+            {
+                return;
+            }
+
+            _metarColumnsSized = true;
+            MetarGrid.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                foreach (var column in MetarGrid.Columns)
+                {
+                    column.Width = DataGridLength.Auto;
+                }
+
+                MetarGrid.UpdateLayout();
+
+                foreach (var column in MetarGrid.Columns)
+                {
+                    column.MinWidth = column.ActualWidth;
+                    column.Width = new DataGridLength(1, DataGridLengthUnitType.Star);
+                }
+            }), DispatcherPriority.Loaded);
+        }
+
 
 
 
