@@ -16,10 +16,45 @@ namespace AviationWeatherTool
             string dbPath = DatabasePaths.GetDatabasePath("WeatherData.sqlite");
 
             if (!File.Exists(dbPath))
-                throw new FileNotFoundException("Weather database not found.", dbPath);
+            {
+                using (File.Create(dbPath)) { }
+            }
 
             _connectionString = $"Data Source={dbPath}";
+            EnsureTables();
         }
+
+        private void EnsureTables()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                CREATE TABLE IF NOT EXISTS Metar (
+                    Id INTEGER PRIMARY KEY,
+                    Icao TEXT,
+                    RawText TEXT,
+                    IssuedUtc DATETIME,
+                    FetchedUtc DATETIME,
+                    ParsedJson TEXT,
+                    Source TEXT,
+                    IsValid INTEGER
+                );
+
+                CREATE TABLE IF NOT EXISTS Taf (
+                    Id INTEGER PRIMARY KEY,
+                    Icao TEXT,
+                    RawText TEXT,
+                    IssuedUtc DATETIME,
+                    FetchedUtc DATETIME,
+                    ParsedJson TEXT,
+                    Source TEXT,
+                    IsValid INTEGER
+                );";
+
+            command.ExecuteNonQuery();
+            }
 
 
         public MetarRecord? GetLatestMetar(string icao)
@@ -59,20 +94,30 @@ namespace AviationWeatherTool
 
         public void SaveMetar(string icao, string raw, string source)
         {
+            SaveReport("Metar", icao, raw, source);
+        }
+
+        public void SaveTaf(string icao, string raw, string source)
+        {
+            SaveReport("Taf", icao, raw, source);
+        }
+
+        private void SaveReport(string tableName, string icao, string raw, string source)
+        {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
             var cmd = connection.CreateCommand();
-            cmd.CommandText = @"
-        INSERT INTO Metar 
-        (Icao, RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid)
-        VALUES 
-        (@icao, @raw, @issuedUtc, @fetchedUtc, @parsedJson, @source, @isValid);";
+            cmd.CommandText = $@"
+                INSERT INTO {tableName}
+                (Icao, RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid)
+                VALUES
+                (@icao, @raw, @issuedUtc, @fetchedUtc, @parsedJson, @source, @isValid);";
 
             cmd.Parameters.AddWithValue("@icao", icao);
             cmd.Parameters.AddWithValue("@raw", raw);
 
-            cmd.Parameters.AddWithValue("@issuedUtc", DateTime.UtcNow.ToString("o")); // privremeno
+            cmd.Parameters.AddWithValue("@issuedUtc", DateTime.UtcNow.ToString("o"));
             cmd.Parameters.AddWithValue("@fetchedUtc", DateTime.UtcNow.ToString("o"));
             cmd.Parameters.AddWithValue("@parsedJson", DBNull.Value);
             cmd.Parameters.AddWithValue("@source", source);

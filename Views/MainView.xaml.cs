@@ -22,12 +22,14 @@ namespace AviationWeatherTool.Views
 
     {
         private WeatherSource _selectedSource;
+        private readonly WeatherRepository _weatherRepository;
         private bool _metarColumnsSized;
 
 
         public MainView()
         {
             InitializeComponent();
+            _weatherRepository = new WeatherRepository();
             LoadSettings();
         }
 
@@ -197,6 +199,8 @@ namespace AviationWeatherTool.Views
                         TxtReport.AppendText(ExtractRawFromAdds(metarResponse) + Environment.NewLine);
                         TxtReport.AppendText(Environment.NewLine);
 
+                        SaveMetarIfPresent(icao, metarResponse);
+
                     }
 
                     if (ChbTaf.IsChecked == true)
@@ -230,6 +234,27 @@ namespace AviationWeatherTool.Views
             }
         }
 
+
+
+        private void SaveMetarIfPresent(string icao, string metarResponse)
+        {
+            if (string.IsNullOrWhiteSpace(metarResponse) || metarResponse.StartsWith("METAR not available", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            _weatherRepository.SaveMetar(icao, metarResponse, _selectedSource.Name);
+        }
+
+        private void SaveTafIfPresent(string icao, string tafResponse)
+        {
+            if (string.IsNullOrWhiteSpace(tafResponse) || tafResponse.StartsWith("TAF not available", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            _weatherRepository.SaveTaf(icao, tafResponse, _selectedSource.Name);
+        }
 
         private static async Task<string> FetchReportAsync(HttpClient client, string url, string reportLabel)
         {
@@ -331,4 +356,3 @@ namespace AviationWeatherTool.Views
        
     }
 }
-

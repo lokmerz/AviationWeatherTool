@@ -675,7 +675,7 @@ namespace AviationWeatherTool.Views
                 .Select(a => a.Icao)
                 .ToList();
             
-            MessageBox.Show($"ICAO count: {icaos.Count}");
+            //MessageBox.Show($"ICAO count: {icaos.Count}");
 
 
             var service = new WeatherService(source);
@@ -683,7 +683,7 @@ namespace AviationWeatherTool.Views
             await service.GetReportsAsync(icaos);
 
 
-            MessageBox.Show("Reports updated.");
+            MessageBox.Show("Reports updated!", "Success!");
         }
 
 
