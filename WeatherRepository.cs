@@ -101,9 +101,13 @@ namespace AviationWeatherTool
         {
             SaveReport("Taf", icao, raw, source);
         }
-
         private void SaveReport(string tableName, string icao, string raw, string source)
         {
+            if (IsDuplicateLatest(tableName, icao, raw, source))
+            {
+                return;
+            }
+
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
@@ -124,6 +128,33 @@ namespace AviationWeatherTool
             cmd.Parameters.AddWithValue("@isValid", true);
 
             cmd.ExecuteNonQuery();
+        }
+        private bool IsDuplicateLatest(string tableName, string icao, string raw, string source)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var cmd = connection.CreateCommand();
+            cmd.CommandText = $@"
+                SELECT RawText, Source
+                FROM {tableName}
+                WHERE Icao = @icao
+                ORDER BY FetchedUtc DESC
+                LIMIT 1;";
+
+            cmd.Parameters.AddWithValue("@icao", icao);
+
+            using var reader = cmd.ExecuteReader();
+            if (!reader.Read())
+            {
+                return false;
+            }
+
+            var latestRaw = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
+            var latestSource = reader.IsDBNull(1) ? string.Empty : reader.GetString(1);
+
+            return string.Equals(latestRaw, raw, StringComparison.Ordinal)
+                && string.Equals(latestSource, source, StringComparison.OrdinalIgnoreCase);
         }
 
     }

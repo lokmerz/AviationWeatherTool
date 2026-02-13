@@ -682,8 +682,18 @@ namespace AviationWeatherTool.Views
 
             await service.GetReportsAsync(icaos);
 
+            try
+            {
+                await service.GetReportsAsync(icaos);
 
-            MessageBox.Show("Reports updated!", "Success!");
+                MessageBox.Show("Reports updated!", "Success!");
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error: {ex.Message}", "Error");
+            }
+
         }
 
 

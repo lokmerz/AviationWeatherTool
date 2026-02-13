@@ -196,10 +196,12 @@ namespace AviationWeatherTool.Views
                     {
                         string metarUrl = _selectedSource.MetarUrl.Replace("{icao}", icao);
                         var metarResponse = await FetchReportAsync(client, metarUrl, "METAR");
+                        var metarRaw = ExtractRawFromAdds(metarResponse);
+                        TxtReport.AppendText(metarRaw + Environment.NewLine);
                         TxtReport.AppendText(ExtractRawFromAdds(metarResponse) + Environment.NewLine);
                         TxtReport.AppendText(Environment.NewLine);
 
-                        SaveMetarIfPresent(icao, metarResponse);
+                        SaveMetarIfPresent(icao, metarRaw);
 
                     }
 
@@ -207,7 +209,10 @@ namespace AviationWeatherTool.Views
                     {
                         string tafUrl = _selectedSource.TafUrl.Replace("{icao}", icao);
                         var tafResponse = await FetchReportAsync(client, tafUrl, "TAF");
-                        TxtReport.AppendText(ExtractRawFromAdds(tafResponse) + Environment.NewLine);
+                        var tafRaw = ExtractRawFromAdds(tafResponse);
+                        TxtReport.AppendText(tafRaw + Environment.NewLine);
+
+                        SaveTafIfPresent(icao, tafRaw);
                     }
 
 
@@ -230,11 +235,8 @@ namespace AviationWeatherTool.Views
                     Debug.WriteLine($"Unexpected error for {icao}: {ex}");
                     TxtReport.AppendText("Unexpected error while fetching data.\n\n");
                 }
-
             }
         }
-
-
 
         private void SaveMetarIfPresent(string icao, string metarResponse)
         {
@@ -270,12 +272,8 @@ namespace AviationWeatherTool.Views
                 return $"{reportLabel} not available (empty response).";
             }
 
-            return ExtractRawFromAdds(payload);
+            return payload;
         }
-
-
-
-
 
 
         private void MetarGrid_Loaded(object sender, RoutedEventArgs e)
