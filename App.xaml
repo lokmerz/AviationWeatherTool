@@ -108,6 +108,7 @@
         <SolidColorBrush x:Key="TextColorAmber" Color="#FFFFC107"/>
         <SolidColorBrush x:Key="TextColorPaleVioletRed" Color="PaleVioletRed"/>
         <SolidColorBrush x:Key="TextColorLimeGreen" Color="LimeGreen"/>
+        <SolidColorBrush x:Key="TextColorBlack" Color="Black"/>
 
         <!-- ===== Window Colours ===== -->
         <SolidColorBrush x:Key="WindowBackground" Color="#1B1E23"/>

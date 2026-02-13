@@ -39,10 +39,12 @@ namespace AviationWeatherTool.Views
                 var raws = doc.Descendants("raw_text").Select(x => x.Value);
                 return string.Join(Environment.NewLine, raws);
             }
-            catch
+            catch (System.Xml.XmlException ex)
             {
+                Debug.WriteLine($"Failed to parse ADDS XML payload: {ex.Message}");
                 return xml;
             }
+
         }
 
 

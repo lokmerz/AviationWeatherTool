@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Resources\Icons\MetalGears.png" />
     <None Remove="Resources\Icons\P51Mustang.png" />
     <None Remove="Resources\Icons\Settings.png" />
     <None Remove="Resources\Icons\WeatherWorld.png" />
@@ -19,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Resources\Icons\MetalGears.png" />
     <Resource Include="Resources\Icons\Settings.png" />
   </ItemGroup>
 
@@ -48,6 +50,14 @@
     <None Update="Resources\Settings\Sources.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+	 <None Update="Resources\Settings\Airports.db">
+	  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	 </None>
+	 <None Update="WeatherData.sqlite">
+	   <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	 </None>
+	  
+	  <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.8" />
   </ItemGroup>
 
 </Project>

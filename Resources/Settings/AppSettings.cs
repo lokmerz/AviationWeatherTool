@@ -15,7 +15,14 @@ namespace AviationWeatherTool.Resources.Settings
 
         public int RefreshMinutes { get; set; }
 
-        private readonly string _cs =$"Data Source={Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "airports.sqlite")};";
+        public List<string> SelectedIcaos { get; set; } = new();
+
+        public bool SearchByName { get; set; }
+        public string? SearchNameText { get; set; }
+
+        public bool SearchByCountry { get; set; }
+        public string? SearchCountry { get; set; }
+
 
     }
 }
