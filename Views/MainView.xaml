@@ -263,14 +263,14 @@
 
                                 <!-- RAW -->
                                 <DataGridTextColumn Header="ICAO" Binding="{Binding Icao}"/>
-                                <DataGridTextColumn Header="Date/Time" Binding="{Binding TimeUtc}"/>
+                                <DataGridTextColumn Header="Date/Time" Binding="{Binding Time}"/>
                                 <DataGridTextColumn Header="Report Modifier" Binding="{Binding ReportModifier}"/>
-                                <DataGridTextColumn Header="Wind Direction And Speed" Binding="{Binding WindDirection}"/>
+                                <DataGridTextColumn Header="Wind Direction And Speed" Binding="{Binding Wind}"/>
                                 <DataGridTextColumn Header="Visibility" Binding="{Binding Visibility}"/>
                                 <DataGridTextColumn Header="Runway Visual Range" Binding="{Binding Rvr}"/>
                                 <DataGridTextColumn Header="Weather Phenomena" Binding="{Binding Weather}"/>
                                 <DataGridTextColumn Header="Sky Condition" Binding="{Binding Clouds}"/>
-                                <DataGridTextColumn Header="Temperature / Dew Point" Binding="{Binding Temperature}"/>
+                                <DataGridTextColumn Header="Temperature / Dew Point" Binding="{Binding TempDew}"/>
                                 <DataGridTextColumn Header="QNH Pressure(Altimeter)" Binding="{Binding Qnh}"/>
                                 <DataGridTextColumn Header="Trend" Binding="{Binding Trend}"/>
                                 <DataGridTextColumn Header="Remarks" Binding="{Binding Remarks}"/>
@@ -323,29 +323,16 @@
                                 <!-- HEADER -->
                                 <DataGridTextColumn Header="Report Type" Binding="{Binding ReportType}" />
                                 <DataGridTextColumn Header="Station ID" Binding="{Binding StationId}" />
-                                <DataGridTextColumn Header="Date / Time" Binding="{Binding DateTime}" />
+                                <DataGridTextColumn Header="Issue Time" Binding="{Binding IssueTime}" />
                                 <DataGridTextColumn Header="Valid Time Period" Binding="{Binding ValidTimePeriod}" />
-                                <DataGridTextColumn Header="Wind Direction/Speed" Binding="{Binding WindDirectionAndSpeed}" />
+                                <DataGridTextColumn Header="Wind" Binding="{Binding WindDirectionAndSpeed}" />
                                 <DataGridTextColumn Header="Visibility" Binding="{Binding Visibility}" />
-                                <DataGridTextColumn Header="Cloud Layer" Binding="{Binding CloudLayer1}" />
-                                <DataGridTextColumn Header="Max Temperature" Binding="{Binding MaximumTemperature}" />
-                                <DataGridTextColumn Header="Min Temperature" Binding="{Binding MinimumTemperature}" />
-                                <DataGridTextColumn Header="Probability" Binding="{Binding Probability}" />
-                                <DataGridTextColumn Header="Temporary Group" Binding="{Binding TemporaryGroup1}" />
-                                <DataGridTextColumn Header="Weather" Binding="{Binding Weather1}" />
-                                <DataGridTextColumn Header="Cloud Layer" Binding="{Binding CloudLayer2}" />
-                                <DataGridTextColumn Header="Cloud Layer" Binding="{Binding CloudLayer3}" />
-                                <DataGridTextColumn Header="Temporary Group" Binding="{Binding TemporaryGroup2}" />
-                                <DataGridTextColumn Header="Wind" Binding="{Binding Wind1}" />
-                                <DataGridTextColumn Header="Temporary Group" Binding="{Binding TemporaryGroup3}" />
-                                <DataGridTextColumn Header="Visibility" Binding="{Binding Visibility2}" />
-                                <DataGridTextColumn Header="Weather" Binding="{Binding Weather2}" />
-                                <DataGridTextColumn Header="Cloud Layer" Binding="{Binding CloudLayer4}" />
-                                <DataGridTextColumn Header="Temporary Group" Binding="{Binding TemporaryGroup4}" />
-                                <DataGridTextColumn Header="Visibility" Binding="{Binding Visibility3}" />
-                                <DataGridTextColumn Header="Weather" Binding="{Binding Weather3}" />
-                                <DataGridTextColumn Header="Cloud Layer" Binding="{Binding CloudLayer5}" />
-                                <DataGridTextColumn Header="Becoming Group" Binding="{Binding BecomingGroup}" />
+                                <DataGridTextColumn Header="Weather" Binding="{Binding Weather}" />
+                                <DataGridTextColumn Header="Cloud Layers" Binding="{Binding CloudLayers}" />
+                                <DataGridTextColumn Header="Temperature Extremes" Binding="{Binding TemperatureExtremes}" />
+                                <DataGridTextColumn Header="Change Groups" Binding="{Binding ChangeGroups}" />
+                                <DataGridTextColumn Header="Other Tokens" Binding="{Binding OtherTokens}" />
+                                <DataGridTextColumn Header="RAW TAF" Binding="{Binding RawTaf}" Width="500" />
 
                             </DataGrid.Columns>
                         </DataGrid>

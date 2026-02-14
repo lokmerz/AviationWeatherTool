@@ -1,6 +1,8 @@
 ﻿using AviationWeatherTool.Resources.Settings;
+using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -12,7 +14,8 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
-using System.Collections.ObjectModel;
+
+
 
 namespace AviationWeatherTool.Views
 {
@@ -362,62 +365,45 @@ namespace AviationWeatherTool.Views
         public class ParsedMetar
         {
             public string Icao { get; set; } = "";
-            public DateTime IssuedUtc { get; set; }
-
-            public string ReportModifier { get; set; } = ""; // AUTO / COR
-
-            public string WindDirection { get; set; } = "";
-            public string WindSpeed { get; set; } = "";
-            public string WindGust { get; set; } = "";
-            public string VariableWindFrom { get; set; } = "";
-            public string VariableWindTo { get; set; } = "";
-
+            public string Time { get; set; } = "";   // <-- samo string
+            public string ReportModifier { get; set; } = "";
+            public string Wind { get; set; } = "";
             public string Visibility { get; set; } = "";
-            public bool Cavok { get; set; }
-
-            public List<string> Weather { get; set; } = new();
-            public List<string> CloudLayers { get; set; } = new();
-
+            public string Rvr { get; set; } = "";
+            public string Weather { get; set; } = "";
+            public string Clouds { get; set; } = "";
             public string Temperature { get; set; } = "";
             public string DewPoint { get; set; } = "";
-
+            public string VariableWindFrom { get; set; } = "";
             public string Qnh { get; set; } = "";
-
-            public List<string> Trends { get; set; } = new();
-
+            public string Trends { get; set; } = "";
             public string Remarks { get; set; } = "";
-
             public string Raw { get; set; } = "";
+            public object CloudLayers { get; internal set; }
+            public DateTime IssuedUtc { get; internal set; }
+            public bool Cavok { get; internal set; }
+            public string VariableWindTo { get; internal set; }
+            public string WindDirection { get; internal set; }
+            public string WindSpeed { get; internal set; }
+            public string WindGust { get; internal set; }
         }
+
 
 
         public sealed record TafViewModel
         {
             public string ReportType { get; init; } = "";
             public string StationId { get; init; } = "";
-            public string DateTime { get; init; } = "";
+            public string IssueTime { get; init; } = "";
             public string ValidTimePeriod { get; init; } = "";
             public string WindDirectionAndSpeed { get; init; } = "";
             public string Visibility { get; init; } = "";
-            public string CloudLayer1 { get; init; } = "";
-            public string MaximumTemperature { get; init; } = "";
-            public string MinimumTemperature { get; init; } = "";
-            public string Probability { get; init; } = "";
-            public string TemporaryGroup1 { get; init; } = "";
-            public string Weather1 { get; init; } = "";
-            public string CloudLayer2 { get; init; } = "";
-            public string CloudLayer3 { get; init; } = "";
-            public string TemporaryGroup2 { get; init; } = "";
-            public string Wind1 { get; init; } = "";
-            public string TemporaryGroup3 { get; init; } = "";
-            public string Visibility2 { get; init; } = "";
-            public string Weather2 { get; init; } = "";
-            public string CloudLayer4 { get; init; } = "";
-            public string TemporaryGroup4 { get; init; } = "";
-            public string Visibility3 { get; init; } = "";
-            public string Weather3 { get; init; } = "";
-            public string CloudLayer5 { get; init; } = "";
-            public string BecomingGroup { get; init; } = "";
+            public string Weather { get; init; } = "";
+            public string CloudLayers { get; init; } = "";
+            public string TemperatureExtremes { get; init; } = "";
+            public string ChangeGroups { get; init; } = "";
+            public string OtherTokens { get; init; } = "";
+            public string RawTaf { get; init; }
         }
 
 
@@ -438,42 +424,40 @@ namespace AviationWeatherTool.Views
                     var m = repo.GetLatestMetar(icao);
                     if (m != null)
                     {
-                        var parsed = MetarParser.Parse(m.Icao, m.IssuedUtc, m.RawText);
+                        //PASS m.RawText (full METAR) — not m.Icao
+                        var parsed = MetarParser.Parse(m.RawText);
+
                         _metarItems.Add(parsed);
+
+                        var vm = new ParsedMetar
+                        {
+                            Icao = parsed.Icao,
+                            Time = parsed.Time,  // <-- pass the raw METAR string here //// OVDJE POPUNITI
+                            Wind = parsed.Wind,
+                            Visibility = parsed.Visibility,
+                            Rvr = parsed.Rvr,
+                            Weather = string.Join(" ", parsed.Weather),
+                            Clouds = string.Join(" ", parsed.Clouds),
+                            Temperature = parsed.Temperature,
+                            Qnh = parsed.Qnh,
+                            Trends = parsed.Trends,
+                            Remarks = "",
+                            Raw = parsed.Raw
+                        };
                     }
-                        
-                    
+
 
                     var t = repo.GetLatestTaf(icao);
                     if (t != null)
                     {
-                        _tafItems.Add(new TafViewModel
+                        var parsedTaf = TafParser.Parse(t.RawText);
+                        _tafItems.Add(parsedTaf with
                         {
-                            ReportType = "TAF",
-                            StationId = t.Icao,
-                            DateTime = t.IssuedUtc.ToString("g"),
-                            ValidTimePeriod = string.Empty,
-                            WindDirectionAndSpeed = string.Empty,
-                            Visibility = string.Empty,
-                            CloudLayer1 = string.Empty,
-                            MaximumTemperature = string.Empty,
-                            MinimumTemperature = string.Empty,
-                            Probability = string.Empty,
-                            TemporaryGroup1 = string.Empty,
-                            Weather1 = string.Empty,
-                            CloudLayer2 = string.Empty,
-                            CloudLayer3 = string.Empty,
-                            TemporaryGroup2 = string.Empty,
-                            Wind1 = string.Empty,
-                            TemporaryGroup3 = string.Empty,
-                            Visibility2 = string.Empty,
-                            Weather2 = string.Empty,
-                            CloudLayer4 = string.Empty,
-                            TemporaryGroup4 = string.Empty,
-                            Visibility3 = string.Empty,
-                            Weather3 = string.Empty,
-                            CloudLayer5 = string.Empty,
-                            BecomingGroup = t.RawText
+                            StationId = string.IsNullOrWhiteSpace(parsedTaf.StationId) ? t.Icao : parsedTaf.StationId,
+                            IssueTime = string.IsNullOrWhiteSpace(parsedTaf.IssueTime)
+                                ? t.IssuedUtc.ToString("dd HH:mm")
+                                : parsedTaf.IssueTime
+
                         });
                     }
                 }

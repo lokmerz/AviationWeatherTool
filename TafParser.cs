@@ -1,0 +1,160 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using AviationWeatherTool.Views;
+
+namespace AviationWeatherTool;
+
+public static class TafParser
+{
+    private static readonly Regex WindRegex = new(@"^(\d{3}|VRB)\d{2,3}(G\d{2,3})?KT$", RegexOptions.Compiled);
+    private static readonly Regex VisibilityRegex = new(@"^(\d{4}|\d+SM)$", RegexOptions.Compiled);
+    private static readonly Regex ValidityRegex = new(@"^\d{4}/\d{4}$", RegexOptions.Compiled);
+    private static readonly Regex IssueTimeRegex = new(@"^\d{6}Z$", RegexOptions.Compiled);
+    private static readonly Regex TemperatureRegex = new(@"^(TX|TN)M?\d{2}/\d{4}Z$", RegexOptions.Compiled);
+    private static readonly Regex CloudRegex = new(@"^(FEW|SCT|BKN|OVC|NSC|VV)\d{3}([A-Z]{2,3})?$", RegexOptions.Compiled);
+    private static readonly HashSet<string> ChangeGroupStarts = new(StringComparer.Ordinal)
+    {
+        "FM", "TEMPO", "BECMG", "PROB30", "PROB40", "INTER"
+    };
+
+    public static MainView.TafViewModel Parse(string rawTaf)
+    {
+        if (string.IsNullOrWhiteSpace(rawTaf))
+        {
+            return new MainView.TafViewModel();
+        }
+
+        var tokens = rawTaf
+            .Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+            .ToList();
+
+        var model = new MainView.TafViewModel
+        {
+            RawTaf = rawTaf.Trim()
+        };
+
+        if (tokens.Count == 0)
+        {
+            return model;
+        }
+
+        var index = 0;
+
+        if (tokens[index] == "TAF" || tokens[index].StartsWith("TAF", StringComparison.Ordinal))
+        {
+            model = model with { ReportType = tokens[index] };
+            index++;
+        }
+
+        if (index < tokens.Count)
+        {
+            model = model with { StationId = tokens[index++] };
+        }
+
+        if (index < tokens.Count && IssueTimeRegex.IsMatch(tokens[index]))
+        {
+            model = model with { IssueTime = tokens[index++] };
+        }
+
+        if (index < tokens.Count && ValidityRegex.IsMatch(tokens[index]))
+        {
+            model = model with { ValidTimePeriod = tokens[index++] };
+        }
+
+        var baseWeather = new List<string>();
+        var baseClouds = new List<string>();
+        var temperatures = new List<string>();
+        var changes = new List<string>();
+        var other = new List<string>();
+
+        while (index < tokens.Count)
+        {
+            var token = tokens[index];
+
+            if (string.IsNullOrEmpty(model.WindDirectionAndSpeed) && WindRegex.IsMatch(token))
+            {
+                model = model with { WindDirectionAndSpeed = token };
+                index++;
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(model.Visibility) && VisibilityRegex.IsMatch(token))
+            {
+                model = model with { Visibility = token };
+                index++;
+                continue;
+            }
+
+            if (TemperatureRegex.IsMatch(token))
+            {
+                temperatures.Add(token);
+                index++;
+                continue;
+            }
+
+            if (CloudRegex.IsMatch(token))
+            {
+                baseClouds.Add(token);
+                index++;
+                continue;
+            }
+
+            if (StartsChangeGroup(token))
+            {
+                var changeTokens = new List<string> { token };
+                index++;
+
+                while (index < tokens.Count && !StartsChangeGroup(tokens[index]))
+                {
+                    changeTokens.Add(tokens[index]);
+                    index++;
+                }
+
+                changes.Add(string.Join(" ", changeTokens));
+                continue;
+            }
+
+            if (LooksLikeWeatherPhenomena(token))
+            {
+                baseWeather.Add(token);
+            }
+            else
+            {
+                other.Add(token);
+            }
+
+            index++;
+        }
+
+        return model with
+        {
+            Weather = string.Join(" ", baseWeather),
+            CloudLayers = string.Join(" ", baseClouds),
+            TemperatureExtremes = string.Join(" ", temperatures),
+            ChangeGroups = string.Join(" | ", changes),
+            OtherTokens = string.Join(" ", other)
+        };
+    }
+
+    private static bool StartsChangeGroup(string token)
+    {
+        if (token.StartsWith("FM", StringComparison.Ordinal) && token.Length >= 8)
+        {
+            return true;
+        }
+
+        return ChangeGroupStarts.Contains(token);
+    }
+
+    private static bool LooksLikeWeatherPhenomena(string token)
+    {
+        if (token.Length < 2 || token.Length > 10)
+        {
+            return false;
+        }
+
+        return token.Any(char.IsLetter) && !token.Any(char.IsDigit);
+    }
+}

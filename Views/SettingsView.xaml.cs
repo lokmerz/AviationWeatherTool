@@ -688,7 +688,7 @@ namespace AviationWeatherTool.Views
                     main.PopulateGridsFromDatabase(icaos);
                 }
 
-                MessageBox.Show("Reports updated!", "Success!");
+                //MessageBox.Show("Reports updated!", "Success!");
                 this.Close();
             }
             catch (Exception ex)
