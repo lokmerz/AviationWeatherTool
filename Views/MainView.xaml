@@ -237,24 +237,24 @@
                         <DataGrid x:Name="MetarGrid"
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"
-                                  CanUserResizeRows="False"
-                                  CanUserReorderColumns="False"
                                   IsReadOnly="True"
                                   GridLinesVisibility="All"
                                   HeadersVisibility="Column"
-                                  RowHeight="60"
                                   FontSize="14"
                                   Foreground="{DynamicResource TextColorAmber}"
                                   Background="{DynamicResource PanelBackground}"
                                   BorderThickness="1"
                                   SelectionMode="Single"
-                                  SelectionUnit="FullRow"
-                                  ColumnWidth="SizeToHeader"
+                                  SelectionUnit="Cell"
+                                  ColumnWidth="Auto"
                                   HorizontalAlignment="Stretch"
                                   VerticalAlignment="Stretch"
                                   VerticalGridLinesBrush="White"
-                                  HorizontalGridLinesBrush="White"
-                                  Loaded="MetarGrid_Loaded">
+                                  HorizontalGridLinesBrush="#FF59ECDB"
+                                  EnableColumnVirtualization="True"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  SnapsToDevicePixels="True">
 
 
                             <!-- ===== COLUMNS ===== -->
@@ -262,57 +262,19 @@
                             <DataGrid.Columns>
 
                                 <!-- RAW -->
-                                <DataGridTextColumn Header="ICAO"
-                                        Binding="{Binding Icao}"
-                                        />
-
-                                <DataGridTextColumn Header="Date/Time"
-                                        Binding="{Binding Time}"
-                                        />
-
-                                <DataGridTextColumn Header="Report Modifier"
-                                        Binding="{Binding Modifier}"
-                                        />
-
-                                <DataGridTextColumn Header="Wind Direction And Speed"
-                                        Binding="{Binding Wind}"
-                                        />
-
-                                <DataGridTextColumn Header="Visibility"
-                                        Binding="{Binding Visibility}"
-                                        />
-
-                                <DataGridTextColumn Header="Runway Visual Range"
-                                        Binding="{Binding Rvr}"
-                                        />
-
-                                <DataGridTextColumn Header="Weather Phenomena"
-                                        Binding="{Binding Weather}"
-                                        />
-
-                                <DataGridTextColumn Header="Sky Condition"
-                                        Binding="{Binding Clouds}"
-                                        />
-
-                                <DataGridTextColumn Header="Temperature / Dew Point"
-                                        Binding="{Binding TempDew}"
-                                        />
-
-                                <DataGridTextColumn Header="QNH Pressure(Altimeter)"
-                                        Binding="{Binding Qnh}"
-                                        />
-
-                                <DataGridTextColumn Header="Trend"
-                                        Binding="{Binding Trend}"
-                                        />
-
-                                <DataGridTextColumn Header="Remarks"
-                                        Binding="{Binding Remarks}"
-                                        />
-
-                                <DataGridTextColumn Header="RAW METAR"
-                                        Binding="{Binding Raw}"
-                                        />
+                                <DataGridTextColumn Header="ICAO" Binding="{Binding Icao}"/>
+                                <DataGridTextColumn Header="Date/Time" Binding="{Binding TimeUtc}"/>
+                                <DataGridTextColumn Header="Report Modifier" Binding="{Binding ReportModifier}"/>
+                                <DataGridTextColumn Header="Wind Direction And Speed" Binding="{Binding WindDirection}"/>
+                                <DataGridTextColumn Header="Visibility" Binding="{Binding Visibility}"/>
+                                <DataGridTextColumn Header="Runway Visual Range" Binding="{Binding Rvr}"/>
+                                <DataGridTextColumn Header="Weather Phenomena" Binding="{Binding Weather}"/>
+                                <DataGridTextColumn Header="Sky Condition" Binding="{Binding Clouds}"/>
+                                <DataGridTextColumn Header="Temperature / Dew Point" Binding="{Binding Temperature}"/>
+                                <DataGridTextColumn Header="QNH Pressure(Altimeter)" Binding="{Binding Qnh}"/>
+                                <DataGridTextColumn Header="Trend" Binding="{Binding Trend}"/>
+                                <DataGridTextColumn Header="Remarks" Binding="{Binding Remarks}"/>
+                                <DataGridTextColumn Header="RAW METAR" Binding="{Binding Raw}"/>
 
                             </DataGrid.Columns>
 
@@ -343,7 +305,7 @@
                                   IsReadOnly="True"
                                   GridLinesVisibility="All"
                                   HeadersVisibility="Column"
-                                  RowHeight="60"
+                                  RowHeight="25"
                                   FontSize="14"
                                   Foreground="White"
                                   Background="{DynamicResource PanelBackground}"
@@ -351,7 +313,7 @@
                                   SelectionMode="Single"
                                   SelectionUnit="FullRow"
                                   ColumnWidth="SizeToHeader"
-                                  IsTextSearchEnabled="True">
+                                  IsTextSearchEnabled="True" VerticalGridLinesBrush="#FF59ECDB" VerticalContentAlignment="Center">
 
                             <!-- ===== COLUMNS ===== -->
 
@@ -513,7 +475,7 @@
                      FontSize="16"
                      BorderThickness="0"
                      Padding="10"
-                     Text="REPORT OUTPUT WILL APPEAR HERE..."/>
+                     Text="REPORT OUTPUT FOR CREW WILL APPEAR HERE..."/>
                     </Border>
 
                 </Grid>

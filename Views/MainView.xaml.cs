@@ -12,6 +12,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Collections.ObjectModel;
 
 namespace AviationWeatherTool.Views
 {
@@ -25,11 +26,17 @@ namespace AviationWeatherTool.Views
         private readonly WeatherRepository _weatherRepository;
         private bool _metarColumnsSized;
 
+        private readonly ObservableCollection<ParsedMetar> _metarItems = new();
+        private readonly ObservableCollection<TafViewModel> _tafItems = new();
+
+
 
         public MainView()
         {
             InitializeComponent();
             _weatherRepository = new WeatherRepository();
+            MetarGrid.ItemsSource = _metarItems;
+            TafGrid.ItemsSource = _tafItems;
             LoadSettings();
         }
 
@@ -197,7 +204,7 @@ namespace AviationWeatherTool.Views
                         string metarUrl = _selectedSource.MetarUrl.Replace("{icao}", icao);
                         var metarResponse = await FetchReportAsync(client, metarUrl, "METAR");
                         var metarRaw = ExtractRawFromAdds(metarResponse);
-                        TxtReport.AppendText(metarRaw + Environment.NewLine);
+                        //TxtReport.AppendText(metarRaw + Environment.NewLine);
                         TxtReport.AppendText(ExtractRawFromAdds(metarResponse) + Environment.NewLine);
                         TxtReport.AppendText(Environment.NewLine);
 
@@ -306,7 +313,7 @@ namespace AviationWeatherTool.Views
 
         private void BtnSettings_Click(object sender, RoutedEventArgs e)
         {
-            var win = new Settings();
+            var win = new Settings { Owner = this };
             win.ShowDialog();
 
             LoadSettings(); // <-- OVO FALI
@@ -351,6 +358,128 @@ namespace AviationWeatherTool.Views
         }
 
         private void BTNExit_Click(object sender, RoutedEventArgs e) => Close();
-       
+
+        public class ParsedMetar
+        {
+            public string Icao { get; set; } = "";
+            public DateTime IssuedUtc { get; set; }
+
+            public string ReportModifier { get; set; } = ""; // AUTO / COR
+
+            public string WindDirection { get; set; } = "";
+            public string WindSpeed { get; set; } = "";
+            public string WindGust { get; set; } = "";
+            public string VariableWindFrom { get; set; } = "";
+            public string VariableWindTo { get; set; } = "";
+
+            public string Visibility { get; set; } = "";
+            public bool Cavok { get; set; }
+
+            public List<string> Weather { get; set; } = new();
+            public List<string> CloudLayers { get; set; } = new();
+
+            public string Temperature { get; set; } = "";
+            public string DewPoint { get; set; } = "";
+
+            public string Qnh { get; set; } = "";
+
+            public List<string> Trends { get; set; } = new();
+
+            public string Remarks { get; set; } = "";
+
+            public string Raw { get; set; } = "";
+        }
+
+
+        public sealed record TafViewModel
+        {
+            public string ReportType { get; init; } = "";
+            public string StationId { get; init; } = "";
+            public string DateTime { get; init; } = "";
+            public string ValidTimePeriod { get; init; } = "";
+            public string WindDirectionAndSpeed { get; init; } = "";
+            public string Visibility { get; init; } = "";
+            public string CloudLayer1 { get; init; } = "";
+            public string MaximumTemperature { get; init; } = "";
+            public string MinimumTemperature { get; init; } = "";
+            public string Probability { get; init; } = "";
+            public string TemporaryGroup1 { get; init; } = "";
+            public string Weather1 { get; init; } = "";
+            public string CloudLayer2 { get; init; } = "";
+            public string CloudLayer3 { get; init; } = "";
+            public string TemporaryGroup2 { get; init; } = "";
+            public string Wind1 { get; init; } = "";
+            public string TemporaryGroup3 { get; init; } = "";
+            public string Visibility2 { get; init; } = "";
+            public string Weather2 { get; init; } = "";
+            public string CloudLayer4 { get; init; } = "";
+            public string TemporaryGroup4 { get; init; } = "";
+            public string Visibility3 { get; init; } = "";
+            public string Weather3 { get; init; } = "";
+            public string CloudLayer5 { get; init; } = "";
+            public string BecomingGroup { get; init; } = "";
+        }
+
+
+        // Call this after fetching/saving reports to populate the grids
+        // make this public so Settings can call it via Owner reference
+        public void PopulateGridsFromDatabase(List<string> icaos)
+        {
+            // ensure UI update happens on the window's dispatcher
+            this.Dispatcher.Invoke(() =>
+            {
+                _metarItems.Clear();
+                _tafItems.Clear();
+
+                var repo = _weatherRepository ?? new WeatherRepository();
+
+                foreach (var icao in icaos)
+                {
+                    var m = repo.GetLatestMetar(icao);
+                    if (m != null)
+                    {
+                        var parsed = MetarParser.Parse(m.Icao, m.IssuedUtc, m.RawText);
+                        _metarItems.Add(parsed);
+                    }
+                        
+                    
+
+                    var t = repo.GetLatestTaf(icao);
+                    if (t != null)
+                    {
+                        _tafItems.Add(new TafViewModel
+                        {
+                            ReportType = "TAF",
+                            StationId = t.Icao,
+                            DateTime = t.IssuedUtc.ToString("g"),
+                            ValidTimePeriod = string.Empty,
+                            WindDirectionAndSpeed = string.Empty,
+                            Visibility = string.Empty,
+                            CloudLayer1 = string.Empty,
+                            MaximumTemperature = string.Empty,
+                            MinimumTemperature = string.Empty,
+                            Probability = string.Empty,
+                            TemporaryGroup1 = string.Empty,
+                            Weather1 = string.Empty,
+                            CloudLayer2 = string.Empty,
+                            CloudLayer3 = string.Empty,
+                            TemporaryGroup2 = string.Empty,
+                            Wind1 = string.Empty,
+                            TemporaryGroup3 = string.Empty,
+                            Visibility2 = string.Empty,
+                            Weather2 = string.Empty,
+                            CloudLayer4 = string.Empty,
+                            TemporaryGroup4 = string.Empty,
+                            Visibility3 = string.Empty,
+                            Weather3 = string.Empty,
+                            CloudLayer5 = string.Empty,
+                            BecomingGroup = t.RawText
+                        });
+                    }
+                }
+            });
+        }
+
+
     }
 }

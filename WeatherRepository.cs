@@ -91,6 +91,40 @@ namespace AviationWeatherTool
             return null;
         }
 
+        // Add this method to WeatherRepository (near GetLatestMetar)
+        public MetarRecord? GetLatestTaf(string icao)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var cmd = connection.CreateCommand();
+            cmd.CommandText = @"
+        SELECT RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid
+        FROM Taf
+        WHERE Icao = @icao
+        ORDER BY FetchedUtc DESC
+        LIMIT 1;";
+            cmd.Parameters.AddWithValue("@icao", icao);
+
+            using var reader = cmd.ExecuteReader();
+
+            if (reader.Read())
+            {
+                return new MetarRecord
+                {
+                    Icao = icao,
+                    RawText = reader.GetString(0),
+                    IssuedUtc = DateTime.Parse(reader.GetString(1)),
+                    FetchedUtc = DateTime.Parse(reader.GetString(2)),
+                    ParsedJson = reader.IsDBNull(3) ? null : reader.GetString(3),
+                    Source = reader.IsDBNull(4) ? null : reader.GetString(4),
+                    IsValid = reader.GetBoolean(5)
+                };
+            }
+
+            return null;
+        }
+
 
         public void SaveMetar(string icao, string raw, string source)
         {

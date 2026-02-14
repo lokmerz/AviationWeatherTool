@@ -674,17 +674,19 @@ namespace AviationWeatherTool.Views
             var icaos = _selectedAirports
                 .Select(a => a.Icao)
                 .ToList();
-            
-            //MessageBox.Show($"ICAO count: {icaos.Count}");
-
 
             var service = new WeatherService(source);
 
-            await service.GetReportsAsync(icaos);
-
             try
             {
+                // fetch and save into DB
                 await service.GetReportsAsync(icaos);
+
+                // inform main window to refresh its grids (Owner must be set by MainView)
+                if (this.Owner is AviationWeatherTool.Views.MainView main)
+                {
+                    main.PopulateGridsFromDatabase(icaos);
+                }
 
                 MessageBox.Show("Reports updated!", "Success!");
                 this.Close();
@@ -693,11 +695,7 @@ namespace AviationWeatherTool.Views
             {
                 MessageBox.Show($"Error: {ex.Message}", "Error");
             }
-
         }
-
-
-
 
     }
 }
