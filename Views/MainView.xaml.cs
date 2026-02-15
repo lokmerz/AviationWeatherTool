@@ -28,6 +28,9 @@ namespace AviationWeatherTool.Views
         private WeatherSource _selectedSource;
         private readonly WeatherRepository _weatherRepository;
         private bool _metarColumnsSized;
+        private DispatcherTimer? _autoRefreshTimer;
+        private bool _isAutoRefreshing;
+        private List<string> _selectedIcaos = new();
 
         private readonly ObservableCollection<ParsedMetar> _metarItems = new();
         private readonly ObservableCollection<TafViewModel> _tafItems = new();
@@ -40,6 +43,7 @@ namespace AviationWeatherTool.Views
             _weatherRepository = new WeatherRepository();
             MetarGrid.ItemsSource = _metarItems;
             TafGrid.ItemsSource = _tafItems;
+            Closed += (_, _) => StopAutoRefreshTimer();
             LoadSettings();
         }
 
@@ -89,6 +93,22 @@ namespace AviationWeatherTool.Views
 
             var selectedSourceName = settings?.SelectedSource;
             _selectedSource = sources.FirstOrDefault(s => s.Name == selectedSourceName) ?? sources[0];
+
+
+            _selectedIcaos = settings?.SelectedIcaos?
+                .Where(i => !string.IsNullOrWhiteSpace(i))
+                .Select(i => i.Trim().ToUpperInvariant())
+                .Distinct()
+                .ToList() ?? new List<string>();
+
+            if (_selectedIcaos.Count > 0)
+            {
+                TxtIcao.Text = string.Join(',', _selectedIcaos);
+                PopulateGridsFromDatabase(_selectedIcaos);
+            }
+
+            ConfigureAutoRefresh(settings);
+
         }
 
         private static bool TryLoadSettings(string settingsPath, out AppSettings settings)
@@ -155,6 +175,58 @@ namespace AviationWeatherTool.Views
             }
 
             return true;
+        }
+
+        private void ConfigureAutoRefresh(AppSettings settings)
+        {
+            StopAutoRefreshTimer();
+
+            if (settings == null || settings.UseRefreshTime == false || settings.RefreshMinutes <= 0 || _selectedSource == null || _selectedIcaos.Count == 0)
+            {
+                return;
+            }
+
+            _autoRefreshTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMinutes(settings.RefreshMinutes)
+            };
+            _autoRefreshTimer.Tick += async (_, _) => await RefreshSelectedReportsAsync();
+            _autoRefreshTimer.Start();
+        }
+
+        private void StopAutoRefreshTimer()
+        {
+            if (_autoRefreshTimer == null)
+            {
+                return;
+            }
+
+            _autoRefreshTimer.Stop();
+            _autoRefreshTimer = null;
+        }
+
+        private async Task RefreshSelectedReportsAsync()
+        {
+            if (_isAutoRefreshing || _selectedSource == null || _selectedIcaos.Count == 0)
+            {
+                return;
+            }
+
+            _isAutoRefreshing = true;
+            try
+            {
+                var service = new WeatherService(_selectedSource);
+                await service.GetReportsAsync(_selectedIcaos);
+                PopulateGridsFromDatabase(_selectedIcaos);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Auto-refresh failed: {ex.Message}");
+            }
+            finally
+            {
+                _isAutoRefreshing = false;
+            }
         }
 
 

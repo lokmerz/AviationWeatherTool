@@ -1,12 +1,8 @@
 ﻿using AviationWeatherTool.Views;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq;
 using System.Text.RegularExpressions;
 using static AviationWeatherTool.Views.MainView;
-
-
 
 namespace AviationWeatherTool
 {
@@ -22,12 +18,18 @@ namespace AviationWeatherTool
         private static readonly Regex TempDewRegex = new(@"^(?<temp>M?\d{2})/(?<dew>M?\d{2})$", RegexOptions.Compiled);
         private static readonly Regex QnhRegex = new(@"^(Q\d{4}|A\d{4})$", RegexOptions.Compiled);
 
+        public static ParsedMetar Parse(string rawText)
+        {
+            return Parse(string.Empty, default, rawText);
+        }
+
         public static ParsedMetar Parse(string icao, DateTime issuedUtc, string rawText)
         {
             var model = new ParsedMetar
             {
                 Icao = icao ?? string.Empty,
                 IssuedUtc = issuedUtc,
+                Time = issuedUtc != default ? issuedUtc.ToUniversalTime().ToString("ddHHmm'Z'") : string.Empty,
                 Raw = rawText ?? string.Empty
             };
 
@@ -60,6 +62,7 @@ namespace AviationWeatherTool
                 if (timeMatch.Success)
                 {
                     model.IssuedUtc = ParseTime(timeMatch, issuedUtc);
+                    model.Time = tokens[i];
                     i++;
                 }
             }
@@ -113,11 +116,11 @@ namespace AviationWeatherTool
 
                 if (CloudRegex.IsMatch(token))
                 {
-                    object value = model.CloudLayers.Add(token);
+                    model.CloudLayers = string.IsNullOrWhiteSpace(model.CloudLayers?.ToString()) ? token : $"{model.CloudLayers} {token}";
                 }
                 else if (WeatherRegex.IsMatch(token))
                 {
-                    model.Weather.Add(token);
+                    model.Weather += string.IsNullOrWhiteSpace(model.Weather) ? token : $" {token}";
                 }
 
                 i++;
@@ -141,9 +144,16 @@ namespace AviationWeatherTool
                     break;
                 }
 
-                object trendToken = model.Trends.Add(tokens[i]);
+                model.Trends += string.IsNullOrWhiteSpace(model.Trends) ? tokens[i] : $" {tokens[i]}";
                 i++;
             }
+
+                if(string.IsNullOrWhiteSpace(model.Time) && model.IssuedUtc != default)
+                    {
+                        model.Time = model.IssuedUtc.ToUniversalTime().ToString("ddHHmm'Z'");
+                    }
+
+
 
             return model;
         }
@@ -159,6 +169,7 @@ namespace AviationWeatherTool
             model.WindDirection = match.Groups["dir"].Value;
             model.WindSpeed = match.Groups["speed"].Value;
             model.WindGust = match.Groups["gust"].Success ? match.Groups["gust"].Value : string.Empty;
+            model.Wind = match.Value;
         }
 
         private static void ParseVariableWind(string token, ParsedMetar model)

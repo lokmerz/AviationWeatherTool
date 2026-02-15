@@ -14,6 +14,13 @@ public static class TafParser
     private static readonly Regex IssueTimeRegex = new(@"^\d{6}Z$", RegexOptions.Compiled);
     private static readonly Regex TemperatureRegex = new(@"^(TX|TN)M?\d{2}/\d{4}Z$", RegexOptions.Compiled);
     private static readonly Regex CloudRegex = new(@"^(FEW|SCT|BKN|OVC|NSC|VV)\d{3}([A-Z]{2,3})?$", RegexOptions.Compiled);
+    private static readonly Regex IcaoRegex = new(@"^[A-Z]{4}$", RegexOptions.Compiled);
+    
+    private static readonly HashSet<string> TafModifiers = new(StringComparer.Ordinal)
+    {
+        "COR", "AMD"
+    };
+
     private static readonly HashSet<string> ChangeGroupStarts = new(StringComparer.Ordinal)
     {
         "FM", "TEMPO", "BECMG", "PROB30", "PROB40", "INTER"
@@ -48,7 +55,24 @@ public static class TafParser
             index++;
         }
 
-        if (index < tokens.Count)
+        var modifiers = new List<string>();
+        while (index < tokens.Count && TafModifiers.Contains(tokens[index]))
+        {
+            modifiers.Add(tokens[index]);
+            index++;
+        }
+
+        if (modifiers.Count > 0)
+        {
+            model = model with { ReportType = string.IsNullOrWhiteSpace(model.ReportType) ? string.Join(" ", modifiers) : $"{model.ReportType} {string.Join(" ", modifiers)}" };
+        }
+
+        if (index < tokens.Count && IcaoRegex.IsMatch(tokens[index]))
+        {
+            model = model with { StationId = tokens[index++] };
+        }
+        else if (index < tokens.Count)
+
         {
             model = model with { StationId = tokens[index++] };
         }

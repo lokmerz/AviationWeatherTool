@@ -270,7 +270,7 @@
                                 <DataGridTextColumn Header="Runway Visual Range" Binding="{Binding Rvr}"/>
                                 <DataGridTextColumn Header="Weather Phenomena" Binding="{Binding Weather}"/>
                                 <DataGridTextColumn Header="Sky Condition" Binding="{Binding Clouds}"/>
-                                <DataGridTextColumn Header="Temperature / Dew Point" Binding="{Binding TempDew}"/>
+                                <DataGridTextColumn Header="Temperature / Dew Point" Binding="{Binding Temperature}"/>
                                 <DataGridTextColumn Header="QNH Pressure(Altimeter)" Binding="{Binding Qnh}"/>
                                 <DataGridTextColumn Header="Trend" Binding="{Binding Trend}"/>
                                 <DataGridTextColumn Header="Remarks" Binding="{Binding Remarks}"/>
@@ -299,22 +299,26 @@
                             Padding="6">
 
                         <DataGrid x:Name="TafGrid"
-                                  AutoGenerateColumns="False"
-                                  CanUserAddRows="False"
-                                  CanUserResizeRows="False"
-                                  IsReadOnly="True"
-                                  GridLinesVisibility="All"
-                                  HeadersVisibility="Column"
-                                  RowHeight="25"
-                                  FontSize="14"
-                                  Foreground="White"
-                                  Background="{DynamicResource PanelBackground}"
-                                  BorderThickness="0"
-                                  SelectionMode="Single"
-                                  SelectionUnit="FullRow"
-                                  ColumnWidth="SizeToHeader"
-                                  IsTextSearchEnabled="True" VerticalGridLinesBrush="#FF59ECDB" VerticalContentAlignment="Center">
-
+                                 AutoGenerateColumns="False"
+                                 CanUserAddRows="False"
+                                 IsReadOnly="True"
+                                 GridLinesVisibility="All"
+                                 HeadersVisibility="Column"
+                                 FontSize="14"
+                                 Foreground="{DynamicResource TextColorAmber}"
+                                 Background="{DynamicResource PanelBackground}"
+                                 BorderThickness="1"
+                                 SelectionMode="Single"
+                                 SelectionUnit="Cell"
+                                 ColumnWidth="Auto"
+                                 HorizontalAlignment="Stretch"
+                                 VerticalAlignment="Stretch"
+                                 VerticalGridLinesBrush="#FF59ECDB"
+                                 HorizontalGridLinesBrush="#FF59ECDB"
+                                 EnableColumnVirtualization="True"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 SnapsToDevicePixels="True">
                             <!-- ===== COLUMNS ===== -->
 
                             <DataGrid.Columns>
