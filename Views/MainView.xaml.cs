@@ -1,5 +1,4 @@
 ﻿using AviationWeatherTool.Resources.Settings;
-using SQLitePCL;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -15,17 +14,14 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-
-
 namespace AviationWeatherTool.Views
 {
     /// <summary>
     /// Interaction logic for MainView.xaml
     /// </summary>
     public partial class MainView : Window
-
     {
-        private WeatherSource _selectedSource;
+        private WeatherSource? _selectedSource;
         private readonly WeatherRepository _weatherRepository;
         private bool _metarColumnsSized;
         private DispatcherTimer? _autoRefreshTimer;
@@ -35,8 +31,6 @@ namespace AviationWeatherTool.Views
         private readonly ObservableCollection<ParsedMetar> _metarItems = new();
         private readonly ObservableCollection<TafViewModel> _tafItems = new();
 
-
-
         public MainView()
         {
             InitializeComponent();
@@ -44,7 +38,13 @@ namespace AviationWeatherTool.Views
             MetarGrid.ItemsSource = _metarItems;
             TafGrid.ItemsSource = _tafItems;
             Closed += (_, _) => StopAutoRefreshTimer();
+            Loaded += MainView_Loaded;
             LoadSettings();
+        }
+
+        private async void MainView_Loaded(object sender, RoutedEventArgs e)
+        {
+            await EnsureFreshDataOnStartupAsync();
         }
 
         private static string ExtractRawFromAdds(string xml)
@@ -60,64 +60,56 @@ namespace AviationWeatherTool.Views
                 Debug.WriteLine($"Failed to parse ADDS XML payload: {ex.Message}");
                 return xml;
             }
-
         }
-
 
         private void LoadSettings()
         {
-            string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Settings");
-
-            string settingsPath = Path.Combine(basePath, "AppSettings.json");
-            string sourcesPath = Path.Combine(basePath, "Sources.json");
+            var basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Settings");
+            var settingsPath = Path.Combine(basePath, "AppSettings.json");
+            var sourcesPath = Path.Combine(basePath, "Sources.json");
 
             if (!File.Exists(settingsPath) || !File.Exists(sourcesPath))
             {
                 Debug.WriteLine($"Settings load skipped. Missing file(s): {settingsPath} or {sourcesPath}.");
+                _selectedSource = null;
+                _selectedIcaos = new List<string>();
                 return;
             }
 
             if (!TryLoadSettings(settingsPath, out var settings) || !TryLoadSources(sourcesPath, out var sources))
             {
                 _selectedSource = null;
-
+                _selectedIcaos = new List<string>();
                 return;
             }
 
-            if (sources == null || sources.Count == 0)
+            if (Application.Current is App app)
             {
-                Debug.WriteLine("Settings load failed. Sources list error.");
-                _selectedSource = null;
-                return;
+                app.ApplyTheme(settings.Theme);
             }
 
-            var selectedSourceName = settings?.SelectedSource;
-            _selectedSource = sources.FirstOrDefault(s => s.Name == selectedSourceName) ?? sources[0];
-
-
-            _selectedIcaos = settings?.SelectedIcaos?
+            _selectedSource = sources.FirstOrDefault(s => s.Name == settings.SelectedSource) ?? sources[0];
+            _selectedIcaos = settings.SelectedIcaos
                 .Where(i => !string.IsNullOrWhiteSpace(i))
                 .Select(i => i.Trim().ToUpperInvariant())
-                .Distinct()
-                .ToList() ?? new List<string>();
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
 
             if (_selectedIcaos.Count > 0)
             {
-                TxtIcao.Text = string.Join(',', _selectedIcaos);
-                PopulateGridsFromDatabase(_selectedIcaos);
+                _ = PopulateGridsFromDatabaseAsync(_selectedIcaos);
             }
 
             ConfigureAutoRefresh(settings);
-
         }
 
         private static bool TryLoadSettings(string settingsPath, out AppSettings settings)
         {
-            settings = null;
+            settings = new AppSettings();
 
             try
             {
-                settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(settingsPath));
+                settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(settingsPath)) ?? new AppSettings();
             }
             catch (JsonException ex)
             {
@@ -130,22 +122,16 @@ namespace AviationWeatherTool.Views
                 return false;
             }
 
-            if (settings == null)
-            {
-                Debug.WriteLine("Failed to parse AppSettings.json: deserialized to null.");
-                return false;
-            }
-
             return true;
         }
 
         private static bool TryLoadSources(string sourcesPath, out List<WeatherSource> sources)
         {
-            sources = null;
+            sources = new List<WeatherSource>();
 
             try
             {
-                sources = JsonSerializer.Deserialize<List<WeatherSource>>(File.ReadAllText(sourcesPath));
+                sources = JsonSerializer.Deserialize<List<WeatherSource>>(File.ReadAllText(sourcesPath)) ?? new List<WeatherSource>();
             }
             catch (JsonException ex)
             {
@@ -158,14 +144,14 @@ namespace AviationWeatherTool.Views
                 return false;
             }
 
-            if (sources == null)
+            if (sources.Count == 0)
             {
-                Debug.WriteLine("Failed to parse Sources.json: deserialized to null.");
+                Debug.WriteLine("Failed to parse Sources.json: no sources found.");
                 return false;
             }
 
             var invalidSource = sources.FirstOrDefault(source =>
-                string.IsNullOrWhiteSpace(source?.Name) ||
+                string.IsNullOrWhiteSpace(source.Name) ||
                 string.IsNullOrWhiteSpace(source.MetarUrl) ||
                 string.IsNullOrWhiteSpace(source.TafUrl));
             if (invalidSource != null)
@@ -177,11 +163,11 @@ namespace AviationWeatherTool.Views
             return true;
         }
 
-        private void ConfigureAutoRefresh(AppSettings settings)
+        private void ConfigureAutoRefresh(AppSettings? settings)
         {
             StopAutoRefreshTimer();
 
-            if (settings == null || settings.UseRefreshTime == false || settings.RefreshMinutes <= 0 || _selectedSource == null || _selectedIcaos.Count == 0)
+            if (settings == null || !settings.UseRefreshTime || settings.RefreshMinutes <= 0 || _selectedSource == null || _selectedIcaos.Count == 0)
             {
                 return;
             }
@@ -217,7 +203,7 @@ namespace AviationWeatherTool.Views
             {
                 var service = new WeatherService(_selectedSource);
                 await service.GetReportsAsync(_selectedIcaos);
-                PopulateGridsFromDatabase(_selectedIcaos);
+                await PopulateGridsFromDatabaseAsync(_selectedIcaos);
             }
             catch (Exception ex)
             {
@@ -229,23 +215,38 @@ namespace AviationWeatherTool.Views
             }
         }
 
+        private async Task EnsureFreshDataOnStartupAsync()
+        {
+            if (_selectedSource == null || _selectedIcaos.Count == 0)
+            {
+                return;
+            }
 
+            var hasStaleData = _selectedIcaos.Any(icao =>
+            {
+                var latestMetar = _weatherRepository.GetLatestMetar(icao);
+                return latestMetar == null || DateTime.UtcNow - latestMetar.FetchedUtc >= TimeSpan.FromMinutes(30);
+            });
 
+            if (hasStaleData)
+            {
+                await RefreshSelectedReportsAsync();
+            }
+        }
 
         private async void BtnGet_Click(object sender, RoutedEventArgs e)
         {
-            //MessageBox.Show(_selectedSource.MetarUrl);
-
             if (_selectedSource == null)
             {
                 MessageBox.Show("No source selected in Settings.");
                 return;
             }
 
-            var icaos = TxtIcao.Text.ToUpper()
+            var icaos = TxtIcao.Text.ToUpperInvariant()
                 .Split(',', StringSplitOptions.RemoveEmptyEntries)
                 .Select(i => i.Trim())
                 .Where(i => i.Length == 4)
+                .Distinct(StringComparer.Ordinal)
                 .ToList();
 
             if (icaos.Count == 0)
@@ -262,11 +263,7 @@ namespace AviationWeatherTool.Views
 
             TxtReport.Clear();
 
-            using HttpClient client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0");
-            client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
-            client.Timeout = TimeSpan.FromSeconds(10);
-
+            var client = WeatherHttpClient.Instance;
 
             foreach (var icao in icaos)
             {
@@ -276,20 +273,18 @@ namespace AviationWeatherTool.Views
                 {
                     if (ChbMetar.IsChecked == true)
                     {
-                        string metarUrl = _selectedSource.MetarUrl.Replace("{icao}", icao);
+                        var metarUrl = _selectedSource.MetarUrl.Replace("{icao}", icao, StringComparison.Ordinal);
                         var metarResponse = await FetchReportAsync(client, metarUrl, "METAR");
                         var metarRaw = ExtractRawFromAdds(metarResponse);
-                        //TxtReport.AppendText(metarRaw + Environment.NewLine);
-                        TxtReport.AppendText(ExtractRawFromAdds(metarResponse) + Environment.NewLine);
+                        TxtReport.AppendText(metarRaw + Environment.NewLine);
                         TxtReport.AppendText(Environment.NewLine);
 
                         SaveMetarIfPresent(icao, metarRaw);
-
                     }
 
                     if (ChbTaf.IsChecked == true)
                     {
-                        string tafUrl = _selectedSource.TafUrl.Replace("{icao}", icao);
+                        var tafUrl = _selectedSource.TafUrl.Replace("{icao}", icao, StringComparison.Ordinal);
                         var tafResponse = await FetchReportAsync(client, tafUrl, "TAF");
                         var tafRaw = ExtractRawFromAdds(tafResponse);
                         TxtReport.AppendText(tafRaw + Environment.NewLine);
@@ -297,15 +292,12 @@ namespace AviationWeatherTool.Views
                         SaveTafIfPresent(icao, tafRaw);
                     }
 
-
                     TxtReport.AppendText(Environment.NewLine);
                 }
                 catch (TaskCanceledException ex)
                 {
-                    //TxtReport.AppendText("No data available for this station.\n\n");
                     Debug.WriteLine($"Request timed out for {icao}: {ex.Message}");
                     TxtReport.AppendText("Request timed out. Please try again.\n\n");
-
                 }
                 catch (HttpRequestException ex)
                 {
@@ -318,10 +310,17 @@ namespace AviationWeatherTool.Views
                     TxtReport.AppendText("Unexpected error while fetching data.\n\n");
                 }
             }
+
+            await PopulateGridsFromDatabaseAsync(icaos);
         }
 
         private void SaveMetarIfPresent(string icao, string metarResponse)
         {
+            if (_selectedSource == null)
+            {
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(metarResponse) || metarResponse.StartsWith("METAR not available", StringComparison.OrdinalIgnoreCase))
             {
                 return;
@@ -332,6 +331,11 @@ namespace AviationWeatherTool.Views
 
         private void SaveTafIfPresent(string icao, string tafResponse)
         {
+            if (_selectedSource == null)
+            {
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(tafResponse) || tafResponse.StartsWith("TAF not available", StringComparison.OrdinalIgnoreCase))
             {
                 return;
@@ -356,7 +360,6 @@ namespace AviationWeatherTool.Views
 
             return payload;
         }
-
 
         private void MetarGrid_Loaded(object sender, RoutedEventArgs e)
         {
@@ -383,17 +386,18 @@ namespace AviationWeatherTool.Views
             }), DispatcherPriority.Loaded);
         }
 
-
-
-
         private void BtnSettings_Click(object sender, RoutedEventArgs e)
         {
             var win = new Settings { Owner = this };
             win.ShowDialog();
 
-            LoadSettings(); // <-- OVO FALI
+            LoadSettings();
         }
 
+        private async void BtnRefreshAll_Click(object sender, RoutedEventArgs e)
+        {
+            await RefreshSelectedReportsAsync();
+        }
 
         private void BtnResetAll_Click(object sender, RoutedEventArgs e)
         {
@@ -412,17 +416,21 @@ namespace AviationWeatherTool.Views
                 return;
             }
 
-            PrintDialog dlg = new PrintDialog();
+            var dlg = new PrintDialog();
 
             if (dlg.ShowDialog() == true)
             {
-                FlowDocument doc = new FlowDocument();
-                doc.PagePadding = new Thickness(40);
-                doc.ColumnWidth = dlg.PrintableAreaWidth;
+                var doc = new FlowDocument
+                {
+                    PagePadding = new Thickness(40),
+                    ColumnWidth = dlg.PrintableAreaWidth
+                };
 
-                Paragraph p = new Paragraph();
-                p.FontFamily = new FontFamily("Consolas");
-                p.FontSize = 12;
+                var p = new Paragraph
+                {
+                    FontFamily = new FontFamily("Consolas"),
+                    FontSize = 12
+                };
                 p.Inlines.Add(TxtReport.Text);
 
                 doc.Blocks.Add(p);
@@ -434,103 +442,74 @@ namespace AviationWeatherTool.Views
 
         private void BTNExit_Click(object sender, RoutedEventArgs e) => Close();
 
-        public class ParsedMetar
+        public async Task PopulateGridsFromDatabaseAsync(IReadOnlyCollection<string> icaos)
         {
-            public string Icao { get; set; } = "";
-            public string Time { get; set; } = "";   // <-- samo string
-            public string ReportModifier { get; set; } = "";
-            public string Wind { get; set; } = "";
-            public string Visibility { get; set; } = "";
-            public string Rvr { get; set; } = "";
-            public string Weather { get; set; } = "";
-            public string Clouds { get; set; } = "";
-            public string Temperature { get; set; } = "";
-            public string DewPoint { get; set; } = "";
-            public string VariableWindFrom { get; set; } = "";
-            public string Qnh { get; set; } = "";
-            public string Trend { get; set; } = "";
-            public string Trends
+            if (icaos == null || icaos.Count == 0)
             {
-                get => Trend;
-                set => Trend = value;
-            }
-            public string Remarks { get; set; } = "";
-            public string Raw { get; set; } = "";
-            public string CloudLayers
-            {
-                get => Clouds;
-                set => Clouds = value;
-            }
-
-            public DateTime IssuedUtc { get; internal set; }
-            public bool Cavok { get; internal set; }
-            public string VariableWindTo { get; internal set; }
-            public string WindDirection { get; internal set; }
-            public string WindSpeed { get; internal set; }
-            public string WindGust { get; internal set; }
-        }
-
-
-
-        public sealed record TafViewModel
-        {
-            public string ReportType { get; init; } = "";
-            public string StationId { get; init; } = "";
-            public string IssueTime { get; init; } = "";
-            public string ValidTimePeriod { get; init; } = "";
-            public string WindDirectionAndSpeed { get; init; } = "";
-            public string Visibility { get; init; } = "";
-            public string Weather { get; init; } = "";
-            public string CloudLayers { get; init; } = "";
-            public string TemperatureExtremes { get; init; } = "";
-            public string ChangeGroups { get; init; } = "";
-            public string OtherTokens { get; init; } = "";
-            public string RawTaf { get; init; }
-        }
-
-
-        // Call this after fetching/saving reports to populate the grids
-        // make this public so Settings can call it via Owner reference
-        public void PopulateGridsFromDatabase(List<string> icaos)
-        {
-            // ensure UI update happens on the window's dispatcher
-            this.Dispatcher.Invoke(() =>
-            {
-                _metarItems.Clear();
-                _tafItems.Clear();
-
-                var repo = _weatherRepository ?? new WeatherRepository();
-
-                foreach (var icao in icaos)
+                await Dispatcher.InvokeAsync(() =>
                 {
-                    var m = repo.GetLatestMetar(icao);
+                    _metarItems.Clear();
+                    _tafItems.Clear();
+                });
+                return;
+            }
+
+            var normalizedIcaos = icaos
+                .Where(code => !string.IsNullOrWhiteSpace(code))
+                .Select(code => code.Trim().ToUpperInvariant())
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
+            var loaded = await Task.Run(() =>
+            {
+                var metar = new List<ParsedMetar>(normalizedIcaos.Count);
+                var taf = new List<TafViewModel>(normalizedIcaos.Count);
+
+                foreach (var icao in normalizedIcaos)
+                {
+                    var m = _weatherRepository.GetLatestMetar(icao);
                     if (m != null)
                     {
-                        //PASS m.RawText (full METAR) — not m.Icao
-                        var parsed = MetarParser.Parse(m.RawText);
-
-                        _metarItems.Add(parsed);
-
+                        metar.Add(MetarParser.Parse(m.Icao, m.IssuedUtc, m.RawText));
                     }
 
-
-                    var t = repo.GetLatestTaf(icao);
+                    var t = _weatherRepository.GetLatestTaf(icao);
                     if (t != null)
                     {
                         var parsedTaf = TafParser.Parse(t.RawText);
-                        _tafItems.Add(parsedTaf with
+                        taf.Add(parsedTaf with
                         {
                             StationId = string.IsNullOrWhiteSpace(parsedTaf.StationId) ? t.Icao : parsedTaf.StationId,
                             IssueTime = string.IsNullOrWhiteSpace(parsedTaf.IssueTime)
                                 ? t.IssuedUtc.ToString("dd HH:mm")
                                 : parsedTaf.IssueTime
-
                         });
                     }
+                }
+
+                return (metar, taf);
+            });
+
+            await Dispatcher.InvokeAsync(() =>
+            {
+                _metarItems.Clear();
+                foreach (var item in loaded.metar)
+                {
+                    _metarItems.Add(item);
+                }
+
+                _tafItems.Clear();
+                foreach (var item in loaded.taf)
+                {
+                    _tafItems.Add(item);
                 }
             });
         }
 
-
+        public void PopulateGridsFromDatabase(List<string> icaos)
+        {
+            _ = PopulateGridsFromDatabaseAsync(icaos);
+        }
     }
 }
+

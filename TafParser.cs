@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using AviationWeatherTool.Views;
+
 
 namespace AviationWeatherTool;
 
@@ -26,18 +26,18 @@ public static class TafParser
         "FM", "TEMPO", "BECMG", "PROB30", "PROB40", "INTER"
     };
 
-    public static MainView.TafViewModel Parse(string rawTaf)
+    public static TafViewModel Parse(string rawTaf)
     {
         if (string.IsNullOrWhiteSpace(rawTaf))
         {
-            return new MainView.TafViewModel();
+            return new TafViewModel();
         }
 
         var tokens = rawTaf
             .Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries)
             .ToList();
 
-        var model = new MainView.TafViewModel
+        var model = new TafViewModel
         {
             RawTaf = rawTaf.Trim()
         };

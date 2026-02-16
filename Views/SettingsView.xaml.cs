@@ -1,12 +1,7 @@
-﻿using AviationWeatherTool.Resources.Settings;
-using Microsoft.Data.Sqlite;
-using System.IO;
 using AviationWeatherTool.Resources.Settings;
 using Microsoft.Data.Sqlite;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
-using System.Linq;
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
@@ -22,22 +17,11 @@ namespace AviationWeatherTool.Views
     /// 
     public class AirportDto
     {
-        public string ICAO { get; set; }
-        public string Name { get; set; }
-        public string Country { get; set; }
+        public string ICAO { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Country { get; set; } = string.Empty;
 
     }
-
-    public static class DatabasePaths
-    {
-        public static string Airports =>
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Airports.sqlite");
-
-        public static string Weather =>
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "WeatherData.sqlite");
-    }
-
-
     public partial class Settings : Window
     {
         private readonly ObservableCollection<AirportRecord> _loadedAirports = [];
@@ -47,14 +31,12 @@ namespace AviationWeatherTool.Views
         public Settings()
         {
             InitializeComponent();
-
-
             GridViewdAirports.ItemsSource = _loadedAirports;
             GridSelectedAirports.ItemsSource = _selectedAirports;
 
             LoadSources();
             LoadSavedAirports();
-            LoadCountries();   // 👈 OVO
+            LoadCountries();   // ?? OVO
             LoadSearchState();
 
         }
@@ -172,14 +154,14 @@ namespace AviationWeatherTool.Views
             // dodaj u selected
             AddAirportIfMissing(_selectedAirports, airport);
 
-            // 👇 prebaci na country
+            // ?? prebaci na country
             RbtnByCountry.IsChecked = true;
             CmbCountries.SelectedItem = airport.Country;
 
             _loadedAirports.Clear();
             LoadAirportsByCountry(airport.Country);
 
-            // 👇 označi u gridu
+            // ?? oznaci u gridu
             var loaded = _loadedAirports.FirstOrDefault(a => a.Icao == airport.Icao);
             if (loaded != null)
             {
@@ -206,7 +188,7 @@ namespace AviationWeatherTool.Views
 
         private static string GetDatabasePath(string dbName)
         {
-            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, dbName);
+            return global::AviationWeatherTool.DatabasePaths.GetDatabasePath(dbName);
 
         }
 
@@ -284,9 +266,14 @@ namespace AviationWeatherTool.Views
 
         private void BtnSaveSettings_Click(object sender, RoutedEventArgs e)
         {
+            SaveSettings(showSuccessMessage: true);
+        }
+
+        private bool SaveSettings(bool showSuccessMessage)
+        {
             if (CmbSources.SelectedItem is not WeatherSource source)
             {
-                return;
+                return false;
             }
 
             bool useRefresh = ChbRefresTime.IsChecked == true;
@@ -297,7 +284,7 @@ namespace AviationWeatherTool.Views
                 if (!int.TryParse(TxtRefreshTime.Text, out refreshMinutes))
                 {
                     MessageBox.Show("Refresh time must be a number.");
-                    return;
+                    return false;
                 }
 
                 if (refreshMinutes < 1 || refreshMinutes > 180)
@@ -305,7 +292,7 @@ namespace AviationWeatherTool.Views
                     MessageBox.Show("Refresh time must be between 1 and 180 minutes.");
                     TxtRefreshTime.Clear();
                     TxtRefreshTime.Focus();
-                    return;
+                    return false;
                 }
             }
 
@@ -317,7 +304,7 @@ namespace AviationWeatherTool.Views
                 RefreshMinutes = refreshMinutes,
                 SelectedIcaos = _selectedAirports.Select(a => a.Icao).Distinct().ToList(),
 
-                // 👇 NOVO
+                // ?? NOVO
                 SearchByName = RbtnByame.IsChecked == true,
                 SearchNameText = txtByName.Text?.Trim() ?? "",
 
@@ -337,8 +324,14 @@ namespace AviationWeatherTool.Views
             string json = JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(path, json);
 
+            if (showSuccessMessage)
+            {
+                MessageBox.Show("Settings saved.", "Success!");
+            }
 
-            MessageBox.Show("Settings saved.", "Success!");
+            return true;
+
+            //MessageBox.Show("Settings saved.", "Success!");
         }
 
         private void ChbRefresTime_Checked(object sender, RoutedEventArgs e)
@@ -403,7 +396,7 @@ namespace AviationWeatherTool.Views
             txtByName.IsEnabled = true;
             txtByName.Focus();
             CmbCountries.IsEnabled = false;
-            // 👇 očisti grid
+            // ?? ocisti grid
             _loadedAirports.Clear();
 
             if (txtByName.Text != null)
@@ -422,7 +415,7 @@ namespace AviationWeatherTool.Views
             txtByName.IsEnabled = false;
             CmbCountries.IsEnabled = true;
             CmbCountries.Focus();
-            // 👇 očisti grid
+            // ?? ocisti grid
             _loadedAirports.Clear();
 
             if (CmbCountries.SelectedItem != null)
@@ -635,7 +628,8 @@ namespace AviationWeatherTool.Views
 
         private void BtnOptions_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Additional options will be added here.", "Options", MessageBoxButton.OK, MessageBoxImage.Information);
+            var options = new OptionsView { Owner = this };
+            options.ShowDialog();
         }
 
 
@@ -654,14 +648,14 @@ namespace AviationWeatherTool.Views
             if (settings == null)
                 return;
 
-            // 1️⃣ prvo vrati vrijednosti
+            // 1?? prvo vrati vrijednosti
             if (!string.IsNullOrWhiteSpace(settings.SearchCountry))
                 CmbCountries.SelectedItem = settings.SearchCountry;
 
             if (!string.IsNullOrWhiteSpace(settings.SearchNameText))
                 txtByName.Text = settings.SearchNameText;
 
-            // 2️⃣ onda aktiviraj radio (to pokreće load)
+            // 2?? onda aktiviraj radio (to pokrece load)
             if (settings.SearchByName)
             {
                 RbtnByame.IsChecked = true;
@@ -674,6 +668,11 @@ namespace AviationWeatherTool.Views
 
         private async void BtnGetReports_Click(object sender, RoutedEventArgs e)
         {
+            if (!SaveSettings(showSuccessMessage: false))
+            {
+                return;
+            }
+
             if (CmbSources.SelectedItem is not WeatherSource source)
                 return;
 
@@ -691,7 +690,7 @@ namespace AviationWeatherTool.Views
                 // inform main window to refresh its grids (Owner must be set by MainView)
                 if (this.Owner is AviationWeatherTool.Views.MainView main)
                 {
-                    main.PopulateGridsFromDatabase(icaos);
+                    await main.PopulateGridsFromDatabaseAsync(icaos);
                 }
 
                 //MessageBox.Show("Reports updated!", "Success!");
@@ -705,3 +704,21 @@ namespace AviationWeatherTool.Views
 
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

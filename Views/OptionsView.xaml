@@ -1,0 +1,74 @@
+﻿<Window x:Class="AviationWeatherTool.Views.OptionsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Options"
+        Width="460"
+        Height="240"
+        MinWidth="420"
+        MinHeight="220"
+        Background="{DynamicResource WindowBackground}"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Icon="/Resources/Icons/Settings.png">
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Background="{DynamicResource PanelBackground}"
+                CornerRadius="8"
+                Padding="16">
+            <StackPanel>
+                <TextBlock Text="Theme"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,10"
+                           Foreground="{DynamicResource PrimaryText}"/>
+
+                <TextBlock Text="Switch between dark and light mode."
+                           Margin="0,0,0,14"
+                           Foreground="{DynamicResource SecondaryText}"/>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Light"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               Foreground="{DynamicResource PrimaryText}"/>
+
+                    <ToggleButton x:Name="ThemeToggle"
+                                  Width="82"
+                                  Height="30"
+                                  Content="Dark"
+                                  FontWeight="SemiBold"
+                                  Style="{StaticResource ThemeToggleButtonStyle}"
+                                  Checked="ThemeToggle_Checked"
+                                  Unchecked="ThemeToggle_Unchecked"/>
+
+                    <TextBlock x:Name="ThemeStateText"
+                               Margin="12,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource AccentGreen}"
+                               FontWeight="SemiBold"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,14,0,0">
+            <Button Content="Apply"
+                    Width="90"
+                    Margin="0,0,8,0"
+                    Style="{StaticResource FlatButtonStyle}"
+                    Click="BtnApply_Click"/>
+            <Button Content="Close"
+                    Width="90"
+                    Style="{StaticResource FlatButtonStyle}"
+                    Click="BtnClose_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
+

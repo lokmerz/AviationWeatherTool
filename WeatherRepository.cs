@@ -1,19 +1,17 @@
-﻿using Microsoft.Data.Sqlite;
+using Microsoft.Data.Sqlite;
 using System;
+using System.Globalization;
 using System.IO;
-
 
 namespace AviationWeatherTool
 {
     public class WeatherRepository
     {
-
         private readonly string _connectionString;
-
 
         public WeatherRepository()
         {
-            string dbPath = DatabasePaths.GetDatabasePath("WeatherData.sqlite");
+            var dbPath = DatabasePaths.GetDatabasePath("WeatherData.sqlite");
 
             if (!File.Exists(dbPath))
             {
@@ -51,11 +49,13 @@ namespace AviationWeatherTool
                     ParsedJson TEXT,
                     Source TEXT,
                     IsValid INTEGER
-                );";
+                );
+
+                CREATE INDEX IF NOT EXISTS IX_Metar_Icao_FetchedUtc ON Metar (Icao, FetchedUtc DESC);
+                CREATE INDEX IF NOT EXISTS IX_Taf_Icao_FetchedUtc ON Taf (Icao, FetchedUtc DESC);";
 
             command.ExecuteNonQuery();
-            }
-
+        }
 
         public MetarRecord? GetLatestMetar(string icao)
         {
@@ -64,34 +64,18 @@ namespace AviationWeatherTool
 
             var cmd = connection.CreateCommand();
             cmd.CommandText = @"
-        SELECT RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid
-        FROM Metar
-        WHERE Icao = @icao
-        ORDER BY FetchedUtc DESC
-        LIMIT 1;";
+                SELECT RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid
+                FROM Metar
+                WHERE Icao = @icao
+                ORDER BY FetchedUtc DESC
+                LIMIT 1;";
 
             cmd.Parameters.AddWithValue("@icao", icao);
 
             using var reader = cmd.ExecuteReader();
-
-            if (reader.Read())
-            {
-                return new MetarRecord
-                {
-                    Icao = icao,
-                    RawText = reader.GetString(0),
-                    IssuedUtc = DateTime.Parse(reader.GetString(1)),
-                    FetchedUtc = DateTime.Parse(reader.GetString(2)),
-                    ParsedJson = reader.IsDBNull(3) ? null : reader.GetString(3),
-                    Source = reader.IsDBNull(4) ? null : reader.GetString(4),
-                    IsValid = reader.GetBoolean(5)
-                };
-            }
-
-            return null;
+            return reader.Read() ? ReadRecord(icao, reader) : null;
         }
 
-        // Add this method to WeatherRepository (near GetLatestMetar)
         public MetarRecord? GetLatestTaf(string icao)
         {
             using var connection = new SqliteConnection(_connectionString);
@@ -99,32 +83,16 @@ namespace AviationWeatherTool
 
             var cmd = connection.CreateCommand();
             cmd.CommandText = @"
-        SELECT RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid
-        FROM Taf
-        WHERE Icao = @icao
-        ORDER BY FetchedUtc DESC
-        LIMIT 1;";
+                SELECT RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid
+                FROM Taf
+                WHERE Icao = @icao
+                ORDER BY FetchedUtc DESC
+                LIMIT 1;";
             cmd.Parameters.AddWithValue("@icao", icao);
 
             using var reader = cmd.ExecuteReader();
-
-            if (reader.Read())
-            {
-                return new MetarRecord
-                {
-                    Icao = icao,
-                    RawText = reader.GetString(0),
-                    IssuedUtc = DateTime.Parse(reader.GetString(1)),
-                    FetchedUtc = DateTime.Parse(reader.GetString(2)),
-                    ParsedJson = reader.IsDBNull(3) ? null : reader.GetString(3),
-                    Source = reader.IsDBNull(4) ? null : reader.GetString(4),
-                    IsValid = reader.GetBoolean(5)
-                };
-            }
-
-            return null;
+            return reader.Read() ? ReadRecord(icao, reader) : null;
         }
-
 
         public void SaveMetar(string icao, string raw, string source)
         {
@@ -135,6 +103,7 @@ namespace AviationWeatherTool
         {
             SaveReport("Taf", icao, raw, source);
         }
+
         private void SaveReport(string tableName, string icao, string raw, string source)
         {
             if (IsDuplicateLatest(tableName, icao, raw, source))
@@ -155,14 +124,16 @@ namespace AviationWeatherTool
             cmd.Parameters.AddWithValue("@icao", icao);
             cmd.Parameters.AddWithValue("@raw", raw);
 
-            cmd.Parameters.AddWithValue("@issuedUtc", DateTime.UtcNow.ToString("o"));
-            cmd.Parameters.AddWithValue("@fetchedUtc", DateTime.UtcNow.ToString("o"));
+            var now = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
+            cmd.Parameters.AddWithValue("@issuedUtc", now);
+            cmd.Parameters.AddWithValue("@fetchedUtc", now);
             cmd.Parameters.AddWithValue("@parsedJson", DBNull.Value);
             cmd.Parameters.AddWithValue("@source", source);
             cmd.Parameters.AddWithValue("@isValid", true);
 
             cmd.ExecuteNonQuery();
         }
+
         private bool IsDuplicateLatest(string tableName, string icao, string raw, string source)
         {
             using var connection = new SqliteConnection(_connectionString);
@@ -191,5 +162,32 @@ namespace AviationWeatherTool
                 && string.Equals(latestSource, source, StringComparison.OrdinalIgnoreCase);
         }
 
+        private static MetarRecord ReadRecord(string icao, SqliteDataReader reader)
+        {
+            return new MetarRecord
+            {
+                Icao = icao,
+                RawText = reader.GetString(0),
+                IssuedUtc = ParseUtc(reader.GetString(1)),
+                FetchedUtc = ParseUtc(reader.GetString(2)),
+                ParsedJson = reader.IsDBNull(3) ? null : reader.GetString(3),
+                Source = reader.IsDBNull(4) ? null : reader.GetString(4),
+                IsValid = reader.GetBoolean(5)
+            };
+        }
+
+        private static DateTime ParseUtc(string value)
+        {
+            if (DateTime.TryParse(
+                    value,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+                    out var parsed))
+            {
+                return parsed;
+            }
+
+            return DateTime.UtcNow;
+        }
     }
 }

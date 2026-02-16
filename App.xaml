@@ -4,119 +4,143 @@
              xmlns:local="clr-namespace:AviationWeatherTool"
              StartupUri="Views/MainView.xaml">
     <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/DarkTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
 
-        <Style x:Key="FlatButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#1F242B"/>
-            <Setter Property="Foreground" Value="LightGreen"/>
-            <Setter Property="BorderBrush" Value="LightGreen"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="6,2"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Height" Value="25"/>
+            <Style x:Key="FlatButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource ButtonBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Padding" Value="6,2"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Height" Value="25"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="border"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="{DynamicResource ButtonHoverBackground}"/>
+                                    <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ButtonHoverBorderBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="{DynamicResource ButtonPressedBackground}"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="border" Property="Opacity" Value="0.4"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
 
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4">
-                            <ContentPresenter
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"/>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-
-                            <!-- Hover -->
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#2A313B"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="DeepSkyBlue"/>
-                            </Trigger>
-
-                            <!-- Pressed -->
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#15191F"/>
-                            </Trigger>
-
-                            <!-- Disabled -->
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="border" Property="Opacity" Value="0.4"/>
-                            </Trigger>
-
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ===== DataGrid Start ===== -->
-        <!-- ===== DataGrid base ===== -->
-                <Style TargetType="DataGrid">
-                <Setter Property="Background" Value="#1F242B"/>
-                <Setter Property="Foreground" Value="White"/>
-                <Setter Property="BorderBrush" Value="#2E3440"/>
+            <Style TargetType="DataGrid">
+                <Setter Property="Background" Value="{DynamicResource DataGridBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource DataGridForeground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}"/>
                 <Setter Property="GridLinesVisibility" Value="All"/>
-                <Setter Property="HorizontalGridLinesBrush" Value="#2E3440"/>
-                <Setter Property="VerticalGridLinesBrush" Value="#2E3440"/>
-                <Setter Property="RowBackground" Value="#242A33"/>
-                <Setter Property="AlternatingRowBackground" Value="#1E232B"/>
+                <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource DataGridGridLineBrush}"/>
+                <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource DataGridGridLineBrush}"/>
+                <Setter Property="RowBackground" Value="{DynamicResource DataGridRowBackground}"/>
+                <Setter Property="AlternatingRowBackground" Value="{DynamicResource DataGridAlternatingRowBackground}"/>
                 <Setter Property="SelectionMode" Value="Single"/>
                 <Setter Property="SelectionUnit" Value="FullRow"/>
             </Style>
 
-            <!-- ===== Column header ===== -->
             <Style TargetType="DataGridColumnHeader">
-                <Setter Property="Background" Value="#2A313C"/>
-                <Setter Property="Foreground" Value="LightGreen"/>
+                <Setter Property="Background" Value="{DynamicResource DataGridHeaderBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource DataGridHeaderForeground}"/>
                 <Setter Property="FontWeight" Value="Bold"/>
                 <Setter Property="FontSize" Value="15"/>
                 <Setter Property="Padding" Value="6"/>
-                <Setter Property="BorderBrush" Value="#3A4150"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBorderBrush}"/>
                 <Setter Property="BorderThickness" Value="0,0,0,1"/>
                 <Setter Property="HorizontalContentAlignment" Value="Center"/>
             </Style>
 
-            <!-- ===== Rows ===== -->
             <Style TargetType="DataGridRow">
-                <Setter Property="Background" Value="#242A33"/>
-                <Setter Property="BorderBrush" Value="#2E3440"/>
+                <Setter Property="Background" Value="{DynamicResource DataGridRowBackground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}"/>
                 <Setter Property="BorderThickness" Value="0,0,0,1"/>
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="#2F3642"/>
+                        <Setter Property="Background" Value="{DynamicResource DataGridRowHoverBackground}"/>
                     </Trigger>
                     <Trigger Property="IsSelected" Value="True">
-                        <Setter Property="Background" Value="#3A8FD8"/>
-                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="Background" Value="{DynamicResource DataGridSelectionBackground}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource DataGridSelectionForeground}"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
 
-            <!-- ===== Cells ===== -->
             <Style TargetType="DataGridCell">
                 <Setter Property="Padding" Value="6"/>
-                <Setter Property="BorderBrush" Value="#2E3440"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}"/>
                 <Setter Property="BorderThickness" Value="0,0,1,0"/>
             </Style>
-        <!-- ===== DataGrid End ===== -->
 
+            <Style TargetType="TextBox">
+                <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource InputForeground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
+            </Style>
 
+            <Style TargetType="GroupBox">
+                <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource GroupBoxBorderBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentGreen}"/>
+            </Style>
 
-        <!-- Text Colors like Amber selection brush (you can change shade) -->
-        <SolidColorBrush x:Key="TextColorAmber" Color="#FFFFC107"/>
-        <SolidColorBrush x:Key="TextColorPaleVioletRed" Color="PaleVioletRed"/>
-        <SolidColorBrush x:Key="TextColorLimeGreen" Color="LimeGreen"/>
-        <SolidColorBrush x:Key="TextColorBlack" Color="Black"/>
-
-        <!-- ===== Window Colours ===== -->
-        <SolidColorBrush x:Key="WindowBackground" Color="#1B1E23"/>
-
-        <SolidColorBrush x:Key="PanelBackground" Color="#252A33"/>
-
-
-
-
+            <Style x:Key="ThemeToggleButtonStyle" TargetType="ToggleButton">
+                <Setter Property="Background" Value="{DynamicResource ToggleBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ToggleForeground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ToggleBorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Padding" Value="10,4"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="toggleBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="toggleBorder" Property="BorderBrush" Value="{DynamicResource ButtonHoverBorderBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource ToggleCheckedForeground}"/>
+                                    <Setter TargetName="toggleBorder" Property="Background" Value="{DynamicResource ToggleCheckedBackground}"/>
+                                    <Setter TargetName="toggleBorder" Property="BorderBrush" Value="{DynamicResource ToggleCheckedBorderBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="toggleBorder" Property="Opacity" Value="0.9"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="toggleBorder" Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
+

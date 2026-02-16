@@ -1,18 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
+﻿using System.Collections.Generic;
 
 namespace AviationWeatherTool.Resources.Settings
 {
     internal class AppSettings
     {
-        public string SelectedSource { get; set; }
-        
-        public string LastIcao { get; set; }
+        public string? SelectedSource { get; set; }
+        public string? LastIcao { get; set; }
 
         public bool UseRefreshTime { get; set; }
-
         public int RefreshMinutes { get; set; }
 
         public List<string> SelectedIcaos { get; set; } = new();
@@ -23,6 +18,6 @@ namespace AviationWeatherTool.Resources.Settings
         public bool SearchByCountry { get; set; }
         public string? SearchCountry { get; set; }
 
-
+        public string Theme { get; set; } = "Dark";
     }
 }

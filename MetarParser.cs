@@ -1,8 +1,8 @@
-﻿using AviationWeatherTool.Views;
+
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
-using static AviationWeatherTool.Views.MainView;
+
 
 namespace AviationWeatherTool
 {
@@ -14,8 +14,8 @@ namespace AviationWeatherTool
         private static readonly Regex VisibilityRegex = new(@"^(\d{4}|\d+SM)$", RegexOptions.Compiled);
         private static readonly Regex RvrRegex = new(@"^R\d{2}[LCR]?/", RegexOptions.Compiled);
         private static readonly Regex WeatherRegex = new(@"^(-|\+|VC)?[A-Z]{2,8}$", RegexOptions.Compiled);
-        private static readonly Regex CloudRegex = new(@"^(FEW|SCT|BKN|OVC|VV|NSC|SKC)\d{3}([A-Z]{2,3})?$", RegexOptions.Compiled);
-        private static readonly Regex TempDewRegex = new(@"^(?<temp>M?\d{2})/(?<dew>M?\d{2})$", RegexOptions.Compiled);
+        private static readonly Regex CloudRegex = new(@"^(FEW|SCT|BKN|OVC|VV|NSC|SKC)\d{3}([A-Z/]{2,3})?$", RegexOptions.Compiled);
+        private static readonly Regex TempDewRegex = new(@"^(?<temp>M?(?:[0-5]?\d))/(?<dew>M?(?:[0-5]?\d))$", RegexOptions.Compiled);
         private static readonly Regex QnhRegex = new(@"^(Q\d{4}|A\d{4})$", RegexOptions.Compiled);
 
         public static ParsedMetar Parse(string rawText)
@@ -128,8 +128,10 @@ namespace AviationWeatherTool
 
             if (i < tokens.Length && TempDewRegex.IsMatch(tokens[i]))
             {
-                ParseTemperature(tokens[i++], model);
+                model.Temperature = tokens[i];
+                i++;
             }
+
 
             if (i < tokens.Length && QnhRegex.IsMatch(tokens[i]))
             {
@@ -140,7 +142,9 @@ namespace AviationWeatherTool
             {
                 if (tokens[i] == "RMK")
                 {
-                    model.Remarks = string.Join(" ", tokens.Skip(i));
+                    model.Remarks = i + 1 < tokens.Length
+                        ? string.Join(" ", tokens.Skip(i + 1))
+                        : string.Empty;
                     break;
                 }
 
@@ -190,7 +194,7 @@ namespace AviationWeatherTool
 
         }
 
-        private static void ParseTemperature(string token, ParsedMetar model)
+        /*private static void ParseTemperature(string token, ParsedMetar model)
         {
             var match = TempDewRegex.Match(token);
             if (!match.Success)
@@ -200,7 +204,7 @@ namespace AviationWeatherTool
 
             model.Temperature = match.Groups["temp"].Value.Replace("M", "-");
             model.DewPoint = match.Groups["dew"].Value.Replace("M", "-");
-        }
+        }*/
 
         private static DateTime ParseTime(Match match, DateTime fallback)
         {

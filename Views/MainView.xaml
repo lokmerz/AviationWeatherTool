@@ -7,26 +7,12 @@
         Height="900"
         MinWidth="1400"
         MinHeight="800"
-        Background="{StaticResource WindowBackground}"
+        Background="{DynamicResource WindowBackground}"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         Icon="/Resources/Icons/WeatherWorld.png">
 
     <Window.Resources>
-
-        <!-- COLORS -->
-        <SolidColorBrush x:Key="AppBackground" Color="#1B1E23"/>
-        <SolidColorBrush x:Key="PanelBackground" Color="#252A33"/>
-        <SolidColorBrush x:Key="CellBackground" Color="#2E3440"/>
-        <SolidColorBrush x:Key="PrimaryText" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="SecondaryText" Color="#B0B7C3"/>
-        <SolidColorBrush x:Key="AccentGreen" Color="#4CD964"/>
-
-        <SolidColorBrush x:Key="TabBackground" Color="#252A33"/>
-        <SolidColorBrush x:Key="TabHover" Color="#2F3642"/>
-        <SolidColorBrush x:Key="TabSelected" Color="#252A33"/>
-        <SolidColorBrush x:Key="TabBorder" Color="#3A3F4B"/>
-
         <!-- TEXT -->
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
@@ -34,13 +20,10 @@
         </Style>
 
         <!-- METAR TEXT STYLES -->
-        <SolidColorBrush x:Key="MetarLabelColor" Color="LightBlue"/>
-        <SolidColorBrush x:Key="MetarValueColor" Color="LightSeaGreen"/>
-        <SolidColorBrush x:Key="RawMetarColor" Color="White"/>
 
         <Style x:Key="MetarLabelText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="{StaticResource TextColorLimeGreen}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColorLimeGreen}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="Margin" Value="0,0,10,0"/>
@@ -48,20 +31,17 @@
 
         <Style x:Key="MetarValueText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="18"/>
-            <Setter Property="Foreground" Value="{StaticResource MetarValueColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentGreen}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="Margin" Value="0,0,10,0"/>
         </Style>
 
         <!-- TAF TEXT STYLES -->
-        <SolidColorBrush x:Key="TafLabelColor" Color="LightBlue"/>
-        <SolidColorBrush x:Key="TafValueColor" Color="LightSeaGreen"/>
-        <SolidColorBrush x:Key="RawTafColor" Color="White"/>
 
         <Style x:Key="TafLabelText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="16"/>
-            <Setter Property="Foreground" Value="{StaticResource TafLabelColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColorLimeGreen}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="TextAlignment" Value="Left"/>
             <Setter Property="Margin" Value="0,0,0,0"/>
@@ -69,7 +49,7 @@
 
         <Style x:Key="TafValueText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="16"/>
-            <Setter Property="Foreground" Value="{StaticResource TafValueColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentGreen}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="TextAlignment" Value="Left"/>
             <Setter Property="Margin" Value="10,0,0,0"/>
@@ -88,15 +68,15 @@
 
         <!-- TAB ITEM STYLE -->
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Padding" Value="14"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
                         <Border x:Name="Bd"
-                                Background="{StaticResource TabBackground}"
-                                BorderBrush="{StaticResource TabBorder}"
+                                Background="{DynamicResource TabBackground}"
+                                BorderBrush="{DynamicResource TabBorder}"
                                 BorderThickness="1,1,1,0"
                                 CornerRadius="6,6,0,0"
                                 Padding="{TemplateBinding Padding}">
@@ -107,11 +87,11 @@
 
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource TabHover}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TabHover}"/>
                             </Trigger>
 
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource TabSelected}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TabSelected}"/>
                                 <Setter Property="FontWeight" Value="Bold"/>
                             </Trigger>
 
@@ -129,7 +109,7 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="FontSize" Value="18"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="6,0"/>
             <Setter Property="Template">
@@ -148,15 +128,15 @@
         <Style x:Key="TafProbBorderStyle"
        TargetType="Border"
        BasedOn="{StaticResource CellBorderStyle}">
-            <Setter Property="Background" Value="#33223344"/>
-            <Setter Property="BorderBrush" Value="Orange"/>
+            <Setter Property="Background" Value="{DynamicResource WarningBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1.5"/>
         </Style>
 
         <Style x:Key="TafProbTextStyle"
        TargetType="TextBlock"
        BasedOn="{StaticResource MetarValueText}">
-            <Setter Property="Foreground" Value="Orange"/>
+            <Setter Property="Foreground" Value="{DynamicResource WarningForeground}"/>
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
 
@@ -188,13 +168,13 @@
                     <TextBlock Text="Aviation Weather Tool"
                                FontSize="22"
                                FontWeight="SemiBold"
-                               Margin="10,0,20,0" VerticalAlignment="Center" Foreground="#FF00ADE8"/>
+                               Margin="10,0,20,0" VerticalAlignment="Center" Foreground="{DynamicResource TopBarTitleForeground}"/>
 
-                    <Button Style="{StaticResource TopIconButton}" Content="🔄" ToolTip="Refresh All" VerticalContentAlignment="Stretch" Foreground="#FF34FB23"/>
-                    <Button x:Name="BtnSettings" Style="{StaticResource TopIconButton}" Content="⚙" ToolTip="Get Metar/Taf Report Settings" VerticalContentAlignment="Stretch" Click="BtnSettings_Click" Foreground="#FF00ADE8"/>
+                    <Button x:Name="BtnRefreshAll" Style="{StaticResource TopIconButton}" Content="🔄" ToolTip="Refresh All" VerticalContentAlignment="Stretch" Foreground="{DynamicResource TopBarRefreshForeground}" Click="BtnRefreshAll_Click"/>
+                    <Button x:Name="BtnSettings" Style="{StaticResource TopIconButton}" Content="⚙" ToolTip="Get Metar/Taf Report Settings" VerticalContentAlignment="Stretch" Click="BtnSettings_Click" Foreground="{DynamicResource TopBarSettingsForeground}"/>
                     <!--Button Style="{StaticResource TopIconButton}" Content="⭐" ToolTip="Favorites" VerticalContentAlignment="Stretch" FontSize="32"/>
                     <Button Style="{StaticResource TopIconButton}" Content="🚪" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22"/-->
-                    <Button x:Name="BTNExit" Style="{StaticResource TopIconButton}" Content="❌" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22" Foreground="#FFBF1616" Click="BTNExit_Click"/>
+                    <Button x:Name="BtnExit" Style="{StaticResource TopIconButton}" Content="❌" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22" Foreground="{DynamicResource TopBarExitForeground}" Click="BTNExit_Click"/>
 
 
                 </StackPanel>
@@ -225,7 +205,7 @@
             <TabItem>
                 <TabItem.Header>
                     <TextBlock Text="METAR"
-                   Foreground="DeepSkyBlue"
+                   Foreground="{DynamicResource TabHeaderForeground}"
                    FontWeight="Bold"/>
                 </TabItem.Header>
 
@@ -241,7 +221,7 @@
                                   GridLinesVisibility="All"
                                   HeadersVisibility="Column"
                                   FontSize="14"
-                                  Foreground="{DynamicResource TextColorAmber}"
+                                  Foreground="{DynamicResource DataGridForeground}"
                                   Background="{DynamicResource PanelBackground}"
                                   BorderThickness="1"
                                   SelectionMode="Single"
@@ -249,8 +229,8 @@
                                   ColumnWidth="Auto"
                                   HorizontalAlignment="Stretch"
                                   VerticalAlignment="Stretch"
-                                  VerticalGridLinesBrush="White"
-                                  HorizontalGridLinesBrush="#FF59ECDB"
+                                  VerticalGridLinesBrush="{DynamicResource DataGridGridLineBrush}"
+                                  HorizontalGridLinesBrush="{DynamicResource DataGridGridLineBrush}"
                                   EnableColumnVirtualization="True"
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                   ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -289,7 +269,7 @@
             <TabItem>
                 <TabItem.Header>
                     <TextBlock Text="TAF"
-                   Foreground="DeepSkyBlue"
+                   Foreground="{DynamicResource TabHeaderForeground}"
                    FontWeight="Bold"/>
                 </TabItem.Header>
 
@@ -305,7 +285,7 @@
                                  GridLinesVisibility="All"
                                  HeadersVisibility="Column"
                                  FontSize="14"
-                                 Foreground="{DynamicResource TextColorAmber}"
+                                 Foreground="{DynamicResource DataGridForeground}"
                                  Background="{DynamicResource PanelBackground}"
                                  BorderThickness="1"
                                  SelectionMode="Single"
@@ -313,8 +293,8 @@
                                  ColumnWidth="Auto"
                                  HorizontalAlignment="Stretch"
                                  VerticalAlignment="Stretch"
-                                 VerticalGridLinesBrush="#FF59ECDB"
-                                 HorizontalGridLinesBrush="#FF59ECDB"
+                                 VerticalGridLinesBrush="{DynamicResource DataGridGridLineBrush}"
+                                 HorizontalGridLinesBrush="{DynamicResource DataGridGridLineBrush}"
                                  EnableColumnVirtualization="True"
                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -351,7 +331,7 @@
             <TabItem>
                 <TabItem.Header>
                     <TextBlock Text="REPORT"
-                   Foreground="DeepSkyBlue"
+                   Foreground="{DynamicResource TabHeaderForeground}"
                    FontWeight="Bold"/>
                 </TabItem.Header>
 
@@ -389,7 +369,7 @@
                  FontSize="16"
                  Margin="0,4,8,0"
                  Background="{DynamicResource CellBackground}"
-                 Foreground="White"
+                 Foreground="{DynamicResource PrimaryText}"
                  BorderThickness="0"
                  Padding="8" CharacterCasing="Upper"/>
                             </StackPanel>
@@ -484,3 +464,6 @@
 
     </Grid>
 </Window>
+
+
+
