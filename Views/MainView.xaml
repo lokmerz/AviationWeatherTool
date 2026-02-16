@@ -190,11 +190,11 @@
                                FontWeight="SemiBold"
                                Margin="10,0,20,0" VerticalAlignment="Center" Foreground="#FF00ADE8"/>
 
-                    <Button Style="{StaticResource TopIconButton}" Content="🔄" ToolTip="Refresh All" VerticalContentAlignment="Stretch" Foreground="#FF34FB23"/>
+                    <Button x:Name="BtnRefreshAll" Style="{StaticResource TopIconButton}" Content="🔄" ToolTip="Refresh All" VerticalContentAlignment="Stretch" Foreground="#FF34FB23"/>
                     <Button x:Name="BtnSettings" Style="{StaticResource TopIconButton}" Content="⚙" ToolTip="Get Metar/Taf Report Settings" VerticalContentAlignment="Stretch" Click="BtnSettings_Click" Foreground="#FF00ADE8"/>
                     <!--Button Style="{StaticResource TopIconButton}" Content="⭐" ToolTip="Favorites" VerticalContentAlignment="Stretch" FontSize="32"/>
                     <Button Style="{StaticResource TopIconButton}" Content="🚪" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22"/-->
-                    <Button x:Name="BTNExit" Style="{StaticResource TopIconButton}" Content="❌" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22" Foreground="#FFBF1616" Click="BTNExit_Click"/>
+                    <Button x:Name="BtnExit" Style="{StaticResource TopIconButton}" Content="❌" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22" Foreground="#FFBF1616" Click="BTNExit_Click"/>
 
 
                 </StackPanel>
