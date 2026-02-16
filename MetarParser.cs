@@ -116,7 +116,7 @@ namespace AviationWeatherTool
 
                 if (CloudRegex.IsMatch(token))
                 {
-                    model.CloudLayers = string.IsNullOrWhiteSpace(model.CloudLayers?.ToString()) ? token : $"{model.CloudLayers} {token}";
+                    model.Clouds = string.IsNullOrWhiteSpace(model.Clouds?.ToString()) ? token : $"{model.Clouds} {token}";
                 }
                 else if (WeatherRegex.IsMatch(token))
                 {
@@ -144,7 +144,7 @@ namespace AviationWeatherTool
                     break;
                 }
 
-                model.Trends += string.IsNullOrWhiteSpace(model.Trends) ? tokens[i] : $" {tokens[i]}";
+                model.Trend += string.IsNullOrWhiteSpace(model.Trend) ? tokens[i] : $" {tokens[i]}";
                 i++;
             }
 
@@ -182,6 +182,12 @@ namespace AviationWeatherTool
 
             model.VariableWindFrom = match.Groups["from"].Value;
             model.VariableWindTo = match.Groups["to"].Value;
+
+            var variableWind = $"{model.VariableWindFrom}V{model.VariableWindTo}";
+            model.Wind = string.IsNullOrWhiteSpace(model.Wind)
+                ? variableWind
+                : $"{model.Wind} {variableWind}";
+
         }
 
         private static void ParseTemperature(string token, ParsedMetar model)

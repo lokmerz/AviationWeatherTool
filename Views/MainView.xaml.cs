@@ -448,10 +448,20 @@ namespace AviationWeatherTool.Views
             public string DewPoint { get; set; } = "";
             public string VariableWindFrom { get; set; } = "";
             public string Qnh { get; set; } = "";
-            public string Trends { get; set; } = "";
+            public string Trend { get; set; } = "";
+            public string Trends
+            {
+                get => Trend;
+                set => Trend = value;
+            }
             public string Remarks { get; set; } = "";
             public string Raw { get; set; } = "";
-            public object CloudLayers { get; internal set; }
+            public string CloudLayers
+            {
+                get => Clouds;
+                set => Clouds = value;
+            }
+
             public DateTime IssuedUtc { get; internal set; }
             public bool Cavok { get; internal set; }
             public string VariableWindTo { get; internal set; }
@@ -501,21 +511,6 @@ namespace AviationWeatherTool.Views
 
                         _metarItems.Add(parsed);
 
-                        var vm = new ParsedMetar
-                        {
-                            Icao = parsed.Icao,
-                            Time = parsed.Time,  // <-- pass the raw METAR string here //// OVDJE POPUNITI
-                            Wind = parsed.Wind,
-                            Visibility = parsed.Visibility,
-                            Rvr = parsed.Rvr,
-                            Weather = string.Join(" ", parsed.Weather),
-                            Clouds = string.Join(" ", parsed.Clouds),
-                            Temperature = parsed.Temperature,
-                            Qnh = parsed.Qnh,
-                            Trends = parsed.Trends,
-                            Remarks = "",
-                            Raw = parsed.Raw
-                        };
                     }
 
 

@@ -633,6 +633,12 @@ namespace AviationWeatherTool.Views
             }
         }
 
+        private void BtnOptions_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("Additional options will be added here.", "Options", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+
         private void LoadSearchState()
         {
             string settingsPath = Path.Combine(
