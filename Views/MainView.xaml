@@ -1,6 +1,7 @@
-﻿<Window x:Class="AviationWeatherTool.Views.MainView"
+<Window x:Class="AviationWeatherTool.Views.MainView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:AviationWeatherTool.Views"
         
         Title="Aviation Weather Tool"
         Width="1927"
@@ -10,9 +11,154 @@
         Background="{DynamicResource WindowBackground}"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
+        PreviewKeyDown="MainView_PreviewKeyDown"
         Icon="/Resources/Icons/WeatherWorld.png">
 
+    <Window.InputBindings>
+        <KeyBinding Key="F4"
+                    Modifiers="Alt"
+                    Command="{x:Static ApplicationCommands.Close}"/>
+        <KeyBinding Key="S"
+                    Modifiers="Control+Shift"
+                    Command="{x:Static views:MainView.OpenSettingsCommand}"/>
+        <KeyBinding Key="O"
+                    Modifiers="Control+Shift"
+                    Command="{x:Static views:MainView.OpenOptionsCommand}"/>
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.Close}"
+                        Executed="CloseCommand_Executed"/>
+        <CommandBinding Command="{x:Static views:MainView.OpenSettingsCommand}"
+                        Executed="OpenSettingsCommand_Executed"/>
+        <CommandBinding Command="{x:Static views:MainView.OpenOptionsCommand}"
+                        Executed="OpenOptionsCommand_Executed"/>
+    </Window.CommandBindings>
+
     <Window.Resources>
+        <Style TargetType="Menu">
+            <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+
+        <Style x:Key="FileMenuHeaderStyle" TargetType="MenuItem">
+            <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="HeaderBorder"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="3"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="{DynamicResource PanelBackground}"
+                                        BorderBrush="{DynamicResource TabBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Padding="3">
+                                    <StackPanel IsItemsHost="True"
+                                                KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource TabHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource TabSelected}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FileMenuCommandStyle" TargetType="MenuItem">
+            <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="MinWidth" Value="190"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="CommandBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"
+                                                  VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="{TemplateBinding InputGestureText}"
+                                           Margin="24,0,2,0"
+                                           Foreground="{DynamicResource SecondaryText}"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="CommandBorder" Property="Background" Value="{DynamicResource TabHover}"/>
+                                <Setter TargetName="CommandBorder" Property="BorderBrush" Value="{DynamicResource TabBorder}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CommandBorder" Property="Background" Value="{DynamicResource TabSelected}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FileMenuSeparatorStyle" TargetType="Separator">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="8,3"/>
+            <Setter Property="Background" Value="{DynamicResource TabBorder}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="{TemplateBinding Background}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- TEXT -->
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
@@ -66,6 +212,39 @@
             <Setter Property="Margin" Value="5"/>
         </Style>
 
+        <Style x:Key="MetarColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource DataGridHeaderBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DataGridHeaderForeground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="Padding" Value="8,7"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="TextBlock.TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <Style x:Key="MetarGridCellStyle" TargetType="DataGridCell">
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DataGridGridLineBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+
+        <Style x:Key="MetarGridTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="TafGridLongTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MetarGridTextStyle}">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
+        </Style>
+
         <!-- TAB ITEM STYLE -->
         <Style TargetType="TabItem">
             <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
@@ -74,16 +253,21 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Bd"
-                                Background="{DynamicResource TabBackground}"
-                                BorderBrush="{DynamicResource TabBorder}"
-                                BorderThickness="1,1,1,0"
-                                CornerRadius="6,6,0,0"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter ContentSource="Header"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="Bd"
+                                    Background="{DynamicResource TabBackground}"
+                                    BorderBrush="{DynamicResource TabBorder}"
+                                    BorderThickness="1,1,1,0"
+                                    CornerRadius="6,6,0,0"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter ContentSource="Header"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="SelectedIndicator" Height="3" Margin="8,0"
+                                    VerticalAlignment="Bottom" Background="{DynamicResource AccentGreen}"
+                                    Visibility="Collapsed"/>
+                        </Grid>
 
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -91,7 +275,9 @@
                             </Trigger>
 
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TabSelected}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectedTabBackground}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentGreen}"/>
+                                <Setter TargetName="SelectedIndicator" Property="Visibility" Value="Visible"/>
                                 <Setter Property="FontWeight" Value="Bold"/>
                             </Trigger>
 
@@ -144,56 +330,34 @@
 
     <Grid Background="{DynamicResource AppBackground}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="60"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="28"/>
         </Grid.RowDefinitions>
 
-        <!-- ================= TOP BAR ================= -->
-        <Border Grid.Row="0" Background="{DynamicResource PanelBackground}" Margin="-1,0,1,0">
-            <Canvas ClipToBounds="True">
-
-                <StackPanel Orientation="Horizontal"
-                            Canvas.Top="8" HorizontalAlignment="Center" VerticalAlignment="Top">
-
-                    <StackPanel.RenderTransform>
-                        <TranslateTransform x:Name="TopBarTransform"/>
-                    </StackPanel.RenderTransform>
-
-                    <Image Height="44"
-                           Width="53"
-                           Source="/Resources/Icons/P51Mustang.png"
-                           Margin="5,0,0,0" ToolTip="P51-Mustang"/>
-
-                    <TextBlock Text="Aviation Weather Tool"
-                               FontSize="22"
-                               FontWeight="SemiBold"
-                               Margin="10,0,20,0" VerticalAlignment="Center" Foreground="{DynamicResource TopBarTitleForeground}"/>
-
-                    <Button x:Name="BtnRefreshAll" Style="{StaticResource TopIconButton}" Content="🔄" ToolTip="Refresh All" VerticalContentAlignment="Stretch" Foreground="{DynamicResource TopBarRefreshForeground}" Click="BtnRefreshAll_Click"/>
-                    <Button x:Name="BtnSettings" Style="{StaticResource TopIconButton}" Content="⚙" ToolTip="Get Metar/Taf Report Settings" VerticalContentAlignment="Stretch" Click="BtnSettings_Click" Foreground="{DynamicResource TopBarSettingsForeground}"/>
-                    <!--Button Style="{StaticResource TopIconButton}" Content="⭐" ToolTip="Favorites" VerticalContentAlignment="Stretch" FontSize="32"/>
-                    <Button Style="{StaticResource TopIconButton}" Content="🚪" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22"/-->
-                    <Button x:Name="BtnExit" Style="{StaticResource TopIconButton}" Content="❌" ToolTip="Exit" VerticalContentAlignment="Stretch" FontSize="22" Foreground="{DynamicResource TopBarExitForeground}" Click="BTNExit_Click"/>
-
-
-                </StackPanel>
-
-                <Canvas.Triggers>
-                    <EventTrigger RoutedEvent="Loaded">
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="TopBarTransform"
-                                                 Storyboard.TargetProperty="X"
-                                                 From="1800"
-                                                 To="20"
-                                                 Duration="0:0:2"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
-                </Canvas.Triggers>
-
-            </Canvas>
+        <Border Grid.Row="0" Background="{DynamicResource PanelBackground}">
+            <Menu x:Name="MainMenu"
+                  IsMainMenu="True"
+                  Background="{DynamicResource PanelBackground}"
+                  Foreground="{DynamicResource PrimaryText}">
+                <MenuItem Header="_File" Style="{StaticResource FileMenuHeaderStyle}">
+                    <MenuItem Header="_Refresh" Style="{StaticResource FileMenuCommandStyle}" InputGestureText="F5" Click="MenuRefresh_Click"/>
+                    <MenuItem Header="Input _Reports" Style="{StaticResource FileMenuCommandStyle}" Click="MenuInputReports_Click"/>
+                    <MenuItem Header="Copy _METAR" Style="{StaticResource FileMenuCommandStyle}" Click="MenuCopyMetar_Click"/>
+                    <MenuItem Header="Copy _TAF" Style="{StaticResource FileMenuCommandStyle}" Click="MenuCopyTaf_Click"/>
+                    <Separator Style="{StaticResource FileMenuSeparatorStyle}"/>
+                    <MenuItem Header="E_xit" Style="{StaticResource FileMenuCommandStyle}" InputGestureText="Alt+F4" Click="MenuClose_Click"/>
+                </MenuItem>
+                <MenuItem Header="_View" Style="{StaticResource FileMenuHeaderStyle}">
+                    <MenuItem Header="_Settings" Style="{StaticResource FileMenuCommandStyle}" InputGestureText="Ctrl+Shift+S" Click="MenuSettings_Click"/>
+                    <MenuItem Header="_Options" Style="{StaticResource FileMenuCommandStyle}" InputGestureText="Ctrl+Shift+O" Click="MenuOptions_Click"/>
+                </MenuItem>
+                <MenuItem Header="_Help" Style="{StaticResource FileMenuHeaderStyle}">
+                    <MenuItem Header="_How to Use" Style="{StaticResource FileMenuCommandStyle}" Click="MenuHowToUse_Click"/>
+                    <MenuItem Header="_Dictionary" Style="{StaticResource FileMenuCommandStyle}" Click="MenuDictionary_Click"/>
+                </MenuItem>
+                <MenuItem Header="_About" Style="{StaticResource FileMenuHeaderStyle}" Click="MenuAbout_Click"/>
+            </Menu>
         </Border>
 
         <!-- ================= TABS ================= -->
@@ -218,14 +382,18 @@
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"
                                   IsReadOnly="True"
-                                  GridLinesVisibility="All"
+                                  GridLinesVisibility="Horizontal"
                                   HeadersVisibility="Column"
                                   FontSize="14"
+                                  RowHeight="36"
+                                  FrozenColumnCount="1"
+                                  ColumnHeaderStyle="{StaticResource MetarColumnHeaderStyle}"
+                                  CellStyle="{StaticResource MetarGridCellStyle}"
                                   Foreground="{DynamicResource DataGridForeground}"
                                   Background="{DynamicResource PanelBackground}"
                                   BorderThickness="1"
                                   SelectionMode="Single"
-                                  SelectionUnit="Cell"
+                                  SelectionUnit="FullRow"
                                   ColumnWidth="Auto"
                                   HorizontalAlignment="Stretch"
                                   VerticalAlignment="Stretch"
@@ -234,28 +402,51 @@
                                   EnableColumnVirtualization="True"
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                   ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  ToolTip="Double-click a row to view an explained visual breakdown."
+                                  MouseDoubleClick="MetarGrid_MouseDoubleClick"
+                                  PreviewMouseRightButtonDown="MetarGrid_PreviewMouseRightButtonDown"
                                   SnapsToDevicePixels="True">
 
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Copy METAR" Style="{StaticResource FileMenuCommandStyle}" Click="GridCopyMetar_Click"/>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
 
-                            <!-- ===== COLUMNS ===== -->
 
                             <DataGrid.Columns>
-
-                                <!-- RAW -->
-                                <DataGridTextColumn Header="ICAO" Binding="{Binding Icao}"/>
-                                <DataGridTextColumn Header="Date/Time" Binding="{Binding Time}"/>
-                                <DataGridTextColumn Header="Report Modifier" Binding="{Binding ReportModifier}"/>
-                                <DataGridTextColumn Header="Wind Direction And Speed" Binding="{Binding Wind}"/>
-                                <DataGridTextColumn Header="Visibility" Binding="{Binding Visibility}"/>
-                                <DataGridTextColumn Header="Runway Visual Range" Binding="{Binding Rvr}"/>
-                                <DataGridTextColumn Header="Weather Phenomena" Binding="{Binding Weather}"/>
-                                <DataGridTextColumn Header="Sky Condition" Binding="{Binding Clouds}"/>
-                                <DataGridTextColumn Header="Temperature / Dew Point" Binding="{Binding Temperature}"/>
-                                <DataGridTextColumn Header="QNH Pressure(Altimeter)" Binding="{Binding Qnh}"/>
-                                <DataGridTextColumn Header="Trend" Binding="{Binding Trend}"/>
-                                <DataGridTextColumn Header="Remarks" Binding="{Binding Remarks}"/>
-                                <DataGridTextColumn Header="RAW METAR" Binding="{Binding Raw}"/>
-
+                                <DataGridTextColumn Header="ICAO" Binding="{Binding Icao}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Station name" Binding="{Binding StationName}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Country" Binding="{Binding Country}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Location" Binding="{Binding Location}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Elevation (m)" Binding="{Binding Elevation}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Time" Binding="{Binding ObservationTime}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Temperature" Binding="{Binding TemperatureDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Dew Point" Binding="{Binding DewPointDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="RH (Relative Humidity)" Binding="{Binding RelativeHumidity}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Wind" Binding="{Binding WindDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Visibility" Binding="{Binding VisibilityDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Pressure" Binding="{Binding PressureDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Sky Condition" Binding="{Binding SkyConditionDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Weather" Binding="{Binding WeatherDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Heat Index (calculated)" Binding="{Binding HeatIndex}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Wind Chill (calculated)" Binding="{Binding WindChill}" ElementStyle="{StaticResource MetarGridTextStyle}"/>
+                                <DataGridTextColumn Header="Remarks" Binding="{Binding RemarksDisplay}" MaxWidth="380">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MetarGridTextStyle}">
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                            <Setter Property="ToolTip" Value="{Binding RemarksDisplay}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="METAR (original)" Binding="{Binding Raw}" MaxWidth="520">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MetarGridTextStyle}">
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                            <Setter Property="ToolTip" Value="{Binding Raw}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                             </DataGrid.Columns>
 
                         </DataGrid>
@@ -282,14 +473,18 @@
                                  AutoGenerateColumns="False"
                                  CanUserAddRows="False"
                                  IsReadOnly="True"
-                                 GridLinesVisibility="All"
+                                 GridLinesVisibility="Horizontal"
                                  HeadersVisibility="Column"
                                  FontSize="14"
+                                 RowHeight="36"
+                                 FrozenColumnCount="1"
+                                 ColumnHeaderStyle="{StaticResource MetarColumnHeaderStyle}"
+                                 CellStyle="{StaticResource MetarGridCellStyle}"
                                  Foreground="{DynamicResource DataGridForeground}"
                                  Background="{DynamicResource PanelBackground}"
                                  BorderThickness="1"
                                  SelectionMode="Single"
-                                 SelectionUnit="Cell"
+                                 SelectionUnit="FullRow"
                                  ColumnWidth="Auto"
                                  HorizontalAlignment="Stretch"
                                  VerticalAlignment="Stretch"
@@ -298,26 +493,36 @@
                                  EnableColumnVirtualization="True"
                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ToolTip="Double-click a row to view an explained visual breakdown."
+                                 MouseDoubleClick="TafGrid_MouseDoubleClick"
+                                 PreviewMouseRightButtonDown="TafGrid_PreviewMouseRightButtonDown"
                                  SnapsToDevicePixels="True">
-                            <!-- ===== COLUMNS ===== -->
-
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Copy TAF" Style="{StaticResource FileMenuCommandStyle}" Click="GridCopyTaf_Click"/>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
                             <DataGrid.Columns>
-
-
-                                <!-- HEADER -->
-                                <DataGridTextColumn Header="Report Type" Binding="{Binding ReportType}" />
-                                <DataGridTextColumn Header="Station ID" Binding="{Binding StationId}" />
-                                <DataGridTextColumn Header="Issue Time" Binding="{Binding IssueTime}" />
-                                <DataGridTextColumn Header="Valid Time Period" Binding="{Binding ValidTimePeriod}" />
-                                <DataGridTextColumn Header="Wind" Binding="{Binding WindDirectionAndSpeed}" />
-                                <DataGridTextColumn Header="Visibility" Binding="{Binding Visibility}" />
-                                <DataGridTextColumn Header="Weather" Binding="{Binding Weather}" />
-                                <DataGridTextColumn Header="Cloud Layers" Binding="{Binding CloudLayers}" />
-                                <DataGridTextColumn Header="Temperature Extremes" Binding="{Binding TemperatureExtremes}" />
-                                <DataGridTextColumn Header="Change Groups" Binding="{Binding ChangeGroups}" />
-                                <DataGridTextColumn Header="Other Tokens" Binding="{Binding OtherTokens}" />
-                                <DataGridTextColumn Header="RAW TAF" Binding="{Binding RawTaf}" Width="500" />
-
+                                <DataGridTextColumn Header="ICAO" Binding="{Binding StationId}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="74" />
+                                <DataGridTextColumn Header="Station name" Binding="{Binding StationName}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="130" />
+                                <DataGridTextColumn Header="Country" Binding="{Binding Country}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="90" />
+                                <DataGridTextColumn Header="Location" Binding="{Binding Location}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="100" />
+                                <DataGridTextColumn Header="Elevation (m)" Binding="{Binding Elevation}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="95" />
+                                <DataGridTextColumn Header="Report type" Binding="{Binding ReportType}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="95" />
+                                <DataGridTextColumn Header="Issue time" Binding="{Binding IssueTimeDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="190" />
+                                <DataGridTextColumn Header="Valid period" Binding="{Binding ValidTimePeriodDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="340" />
+                                <DataGridTextColumn Header="Wind" Binding="{Binding WindDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="95" />
+                                <DataGridTextColumn Header="Visibility" Binding="{Binding VisibilityDisplay}" ElementStyle="{StaticResource MetarGridTextStyle}" MinWidth="90" />
+                                <DataGridTextColumn Header="Weather" Binding="{Binding Weather}" ElementStyle="{StaticResource TafGridLongTextStyle}" MaxWidth="220" />
+                                <DataGridTextColumn Header="Cloud layers" Binding="{Binding CloudLayersDisplay}" ElementStyle="{StaticResource TafGridLongTextStyle}" MaxWidth="260" />
+                                <DataGridTextColumn Header="Temperature extremes" Binding="{Binding TemperatureExtremesDisplay}" ElementStyle="{StaticResource TafGridLongTextStyle}" MaxWidth="190" />
+                                <DataGridTextColumn Header="Forecast changes" Binding="{Binding ChangeGroups}" ElementStyle="{StaticResource TafGridLongTextStyle}" MaxWidth="420" />
+                                <DataGridTextColumn Header="Other data" Binding="{Binding OtherTokens}" ElementStyle="{StaticResource TafGridLongTextStyle}" MaxWidth="260" />
+                                <DataGridTextColumn Header="TAF (original)" Binding="{Binding RawTaf}" MaxWidth="520">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource TafGridLongTextStyle}"/>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>

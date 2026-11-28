@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Windows;
+using AviationWeatherTool.Resources.Settings;
 
 namespace AviationWeatherTool
 {
@@ -15,7 +16,31 @@ namespace AviationWeatherTool
         private const string DarkThemeSource = "Themes/DarkTheme.xaml";
         private const string LightThemeSource = "Themes/LightTheme.xaml";
 
+        public App()
+        {
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+                new RoutedEventHandler(Window_Loaded));
+            EventManager.RegisterClassHandler(typeof(FrameworkElement), FrameworkElement.LoadedEvent,
+                new RoutedEventHandler(FrameworkElement_Loaded), true);
+        }
+
         public string CurrentThemeName { get; private set; } = DarkThemeName;
+
+        private static void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is Window window && ReferenceEquals(e.OriginalSource, window))
+            {
+                AppFontSettings.ApplyToWindow(window, captureUnscaledBaseline: true);
+            }
+        }
+
+        private static void FrameworkElement_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement element && ReferenceEquals(e.OriginalSource, element))
+            {
+                AppFontSettings.ApplyToLoadedElement(element);
+            }
+        }
 
         public void ApplyTheme(string? themeName)
         {

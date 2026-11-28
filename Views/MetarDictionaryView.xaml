@@ -1,0 +1,146 @@
+<Window x:Class="AviationWeatherTool.Views.MetarDictionaryView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="METAR / TAF Dictionary"
+        Width="1180"
+        Height="760"
+        MinWidth="920"
+        MinHeight="580"
+        Background="{DynamicResource WindowBackground}"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <Style x:Key="DictionaryColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource DataGridHeaderBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DataGridHeaderForeground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="Padding" Value="9,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="DictionaryCellStyle" TargetType="DataGridCell">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DataGridGridLineBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="DictionaryTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DataGridForeground}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="DictionaryDetailTextBoxStyle" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="IsTabStop" Value="True"/>
+        </Style>
+        <Style x:Key="DictionaryDetailLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/>
+            <Setter Property="Margin" Value="0,10,0,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,14">
+            <TextBlock Text="METAR / TAF Dictionary" FontSize="24" FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryText}"/>
+            <TextBlock Text="Search and browse report codes, meanings, groups and examples."
+                       Margin="0,4,0,0" Foreground="{DynamicResource SecondaryText}"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchBox" Height="42" Padding="10,6" FontSize="15"
+                     VerticalContentAlignment="Center"
+                     Background="{DynamicResource PanelBackground}"
+                     Foreground="{DynamicResource PrimaryText}"
+                     BorderBrush="{DynamicResource TabBorder}"
+                     TextChanged="SearchBox_TextChanged"
+                     ToolTip="Search code, meaning, group or example"/>
+            <Button Grid.Column="1" Content="Clear" MinWidth="84" Height="40" Margin="8,0,0,0"
+                    Padding="12,4" Click="ClearSearch_Click"
+                    Background="{DynamicResource ButtonBackground}"
+                    Foreground="{DynamicResource ButtonForeground}"
+                    BorderBrush="{DynamicResource ButtonBorderBrush}"/>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="6*" MinWidth="420"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="5*" MinWidth="340"/>
+            </Grid.ColumnDefinitions>
+
+            <DataGrid x:Name="EntriesGrid" Grid.Column="0"
+                      AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      CanUserDeleteRows="False" SelectionMode="Single" SelectionUnit="FullRow"
+                      HeadersVisibility="Column" RowHeaderWidth="0" RowHeight="38" FontSize="14"
+                      Background="{DynamicResource PanelBackground}"
+                      Foreground="{DynamicResource DataGridForeground}"
+                      BorderBrush="{DynamicResource TabBorder}"
+                      ColumnHeaderStyle="{StaticResource DictionaryColumnHeaderStyle}"
+                      CellStyle="{StaticResource DictionaryCellStyle}"
+                      SelectionChanged="EntriesGrid_SelectionChanged"
+                      GridLinesVisibility="Horizontal"
+                      VerticalGridLinesBrush="{DynamicResource DataGridGridLineBrush}"
+                      HorizontalGridLinesBrush="{DynamicResource DataGridGridLineBrush}"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="90"
+                                        ElementStyle="{StaticResource DictionaryTextStyle}"/>
+                    <DataGridTextColumn Header="Meaning" Binding="{Binding Meaning}" Width="3*"
+                                        ElementStyle="{StaticResource DictionaryTextStyle}"/>
+                    <DataGridTextColumn Header="Group" Binding="{Binding GroupType}" Width="*"
+                                        ElementStyle="{StaticResource DictionaryTextStyle}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <Border Grid.Column="2" Padding="16" CornerRadius="6"
+                    Background="{DynamicResource PanelBackground}"
+                    BorderBrush="{DynamicResource TabBorder}" BorderThickness="1">
+                <Grid>
+                    <TextBlock x:Name="NoSelectionText"
+                               Text="Select a dictionary entry to read its full details."
+                               TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SecondaryText}" FontSize="16"/>
+                    <ScrollViewer x:Name="DetailsScroll" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock x:Name="DetailCode" FontSize="28" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentGreen}"/>
+                            <TextBlock Text="Meaning" Style="{StaticResource DictionaryDetailLabelStyle}"/>
+                            <TextBox x:Name="DetailMeaning" Style="{StaticResource DictionaryDetailTextBoxStyle}"/>
+                            <TextBlock Text="Group" Style="{StaticResource DictionaryDetailLabelStyle}"/>
+                            <TextBox x:Name="DetailGroup" Style="{StaticResource DictionaryDetailTextBoxStyle}"/>
+                            <TextBlock Text="Example report token" Style="{StaticResource DictionaryDetailLabelStyle}"/>
+                            <Border Padding="10" CornerRadius="4" Background="{DynamicResource CellBackground}">
+                                <TextBox x:Name="DetailExample" Style="{StaticResource DictionaryDetailTextBoxStyle}"
+                                         FontFamily="Consolas" FontSize="16"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <TextBlock x:Name="StatusText" Grid.Row="3" Margin="2,10,0,0"
+                   Foreground="{DynamicResource SecondaryText}"/>
+    </Grid>
+</Window>

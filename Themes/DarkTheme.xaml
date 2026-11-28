@@ -12,6 +12,11 @@
     <SolidColorBrush x:Key="PrimaryText" Color="#FFE6EDF7"/>
     <SolidColorBrush x:Key="SecondaryText" Color="#FFA9B7CC"/>
     <SolidColorBrush x:Key="AccentGreen" Color="#FF7AB8FF"/>
+    <SolidColorBrush x:Key="WindSpeedCalm" Color="#FFB7C4D6"/>
+    <SolidColorBrush x:Key="WindSpeedLight" Color="#FF4ADE80"/>
+    <SolidColorBrush x:Key="WindSpeedModerate" Color="#FFFACC15"/>
+    <SolidColorBrush x:Key="WindSpeedStrong" Color="#FFFB923C"/>
+    <SolidColorBrush x:Key="WindSpeedVeryStrong" Color="#FFF87171"/>
 
     <SolidColorBrush x:Key="TopBarTitleForeground" Color="#FF8CC8FF"/>
     <SolidColorBrush x:Key="TopBarRefreshForeground" Color="#FF9FD2FF"/>
@@ -22,6 +27,7 @@
     <SolidColorBrush x:Key="TabBackground" Color="#FF162033"/>
     <SolidColorBrush x:Key="TabHover" Color="#FF22304A"/>
     <SolidColorBrush x:Key="TabSelected" Color="#FF1B2942"/>
+    <SolidColorBrush x:Key="SelectedTabBackground" Color="#FF29456B"/>
     <SolidColorBrush x:Key="TabBorder" Color="#FF375077"/>
 
     <SolidColorBrush x:Key="ButtonBackground" Color="#FF1B2942"/>
@@ -39,7 +45,7 @@
     <SolidColorBrush x:Key="ToggleCheckedBorderBrush" Color="#FF7AB8FF"/>
 
     <SolidColorBrush x:Key="InputBackground" Color="#FF1A263D"/>
-    <SolidColorBrush x:Key="InputForeground" Color="#FF1A5FC3"/>
+    <SolidColorBrush x:Key="InputForeground" Color="#FF7AB8FF"/>
     <SolidColorBrush x:Key="InputBorderBrush" Color="#FF3A4F70"/>
         <SolidColorBrush x:Key="GroupBoxBorderBrush" Color="#FF2D3F5C"/>
 
@@ -62,8 +68,11 @@
                         <ContentPresenter Margin="{TemplateBinding Padding}"
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Left"
+                                          RecognizesAccessKey="True"
                                           Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                                           IsHitTestVisible="False"/>
 
                         <ToggleButton x:Name="DropDownToggle"
@@ -138,7 +147,78 @@
                 <Setter Property="Foreground" Value="{DynamicResource DataGridSelectionForeground}"/>
             </Trigger>
         </Style.Triggers>
-    </Style><SolidColorBrush x:Key="ComboBox.Static.Background" Color="#FF162033"/>
+    </Style>
+    <Style x:Key="DarkScrollThumbStyle" TargetType="Thumb">
+        <Setter Property="Background" Value="#FF375077"/>
+        <Setter Property="BorderBrush" Value="#FF5EA2F8"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#FF4A6A97"/>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+                <Setter Property="Background" Value="#FF5EA2F8"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="DarkScrollBarButtonStyle" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="#FF162033"/>
+        <Setter Property="Width" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track"
+                               IsDirectionReversed="True"
+                               Focusable="False">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource DarkScrollBarButtonStyle}" Command="ScrollBar.PageUpCommand"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource DarkScrollThumbStyle}"/>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource DarkScrollBarButtonStyle}" Command="ScrollBar.PageDownCommand"/>
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Orientation" Value="Horizontal">
+                            <Setter Property="Height" Value="12"/>
+                            <Setter Property="Width" Value="Auto"/>
+                            <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <SolidColorBrush x:Key="ComboBox.Static.Background" Color="#FF162033"/>
     <SolidColorBrush x:Key="ComboBox.Static.Border" Color="#FF3A4F70"/>
     <SolidColorBrush x:Key="ComboBox.Static.Glyph" Color="#FFBFDBFE"/>
     <SolidColorBrush x:Key="ComboBox.Static.Editable.Background" Color="#FF162033"/>
@@ -180,6 +260,9 @@
     <SolidColorBrush x:Key="WarningBorderBrush" Color="#FFFFB454"/>
     <SolidColorBrush x:Key="WarningForeground" Color="#FFFFB454"/>
 </ResourceDictionary>
+
+
+
 
 
 

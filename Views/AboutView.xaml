@@ -1,0 +1,103 @@
+<Window x:Class="AviationWeatherTool.Views.AboutView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About Aviation Weather Tool"
+        Width="560"
+        Height="707"
+        MinWidth="500"
+        MinHeight="480"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBackground}"
+        Icon="/Resources/Icons/WeatherWorld.png">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Padding="18"
+                CornerRadius="8"
+                Background="{DynamicResource PanelBackground}">
+            <DockPanel>
+                <Image DockPanel.Dock="Left"
+                       Width="56"
+                       Height="56"
+                       Margin="0,0,16,0"
+                       Source="/Resources/Icons/WeatherWorld.png"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Aviation Weather Tool"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryText}"/>
+                    <TextBlock x:Name="VersionText"
+                               Margin="0,4,0,0"
+                               Foreground="{DynamicResource SecondaryText}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1"
+                      Margin="0,14"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Border Padding="18"
+                    CornerRadius="8"
+                    Background="{DynamicResource PanelBackground}">
+                <StackPanel>
+                    <TextBlock Text="About the application"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,8"
+                               Foreground="{DynamicResource PrimaryText}"/>
+                    <TextBlock Text="A desktop application for retrieving, parsing and reviewing aviation weather observations and forecasts, with both standard report tables and visual explanations."
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,16"
+                               Foreground="{DynamicResource SecondaryText}"/>
+
+                    <TextBlock Text="Features"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6"
+                               Foreground="{DynamicResource PrimaryText}"/>
+                    <TextBlock Text="- Retrieves METAR observations and TAF forecasts for selected ICAO stations&#x0a;- Shows decoded fields in separate, sortable METAR and TAF grids while preserving each original report&#x0a;- Opens a visual weather breakdown when a grid row is double-clicked&#x0a;- Accepts pasted or typed METAR and TAF reports in the separate Input Reports window&#x0a;- Copies the selected original report from the File menu or a grid context menu&#x0a;- Includes a searchable aviation abbreviation dictionary stored in WeatherData.sqlite&#x0a;- Supports configurable report sources, automatic refresh, dark/light themes, display units and application fonts"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,16"
+                               Foreground="{DynamicResource SecondaryText}"/>
+
+                    <TextBlock Text="Data and storage"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6"
+                               Foreground="{DynamicResource PrimaryText}"/>
+                    <TextBlock Text="Airport selection and report filters are managed in Settings. Weather source definitions, appearance, units and font preferences are managed in Options. Weather data, the aviation dictionary and user preferences are stored locally on this computer."
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,16"
+                               Foreground="{DynamicResource SecondaryText}"/>
+
+                    <TextBlock Text="Operational notice"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6"
+                               Foreground="{DynamicResource PrimaryText}"/>
+                    <TextBlock Text="This application is an information aid. Always verify weather information with current official aviation sources and follow applicable operational procedures."
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource SecondaryText}"/>
+
+                    <Separator Margin="0,16,0,10" Background="{DynamicResource TabBorder}"/>
+                    <TextBlock x:Name="RuntimeText"
+                               FontSize="12"
+                               Foreground="{DynamicResource SecondaryText}"/>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <Button Grid.Row="2"
+                Content="Close"
+                Width="100"
+                HorizontalAlignment="Right"
+                Style="{StaticResource FlatButtonStyle}"
+                IsCancel="True"/>
+    </Grid>
+</Window>

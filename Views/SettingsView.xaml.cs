@@ -47,18 +47,15 @@ namespace AviationWeatherTool.Views
         {
             try
             {
-                string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Settings");
-
-                string sourcesPath = Path.Combine(basePath, "Sources.json");
-                string settingsPath = Path.Combine(basePath, "AppSettings.json");
+                string sourcesPath = ApplicationPaths.SourcesFile;
 
                 if (!File.Exists(sourcesPath))
                 {
-                    MessageBox.Show("Sources.json not found:\n" + sourcesPath, "Missing File");
+                    ThemedDialogWindow.Show(this, "Missing File", "Sources.json was not found:\n" + sourcesPath, tone: ThemedDialogTone.Error);
                     return;
                 }
 
-                var sources = JsonSerializer.Deserialize<List<WeatherSource>>(File.ReadAllText(sourcesPath));
+                var sources = WeatherSourcesStore.Load();
 
                 CmbSources.ItemsSource = sources;
                 CmbSources.DisplayMemberPath = "Name";
@@ -70,9 +67,9 @@ namespace AviationWeatherTool.Views
                 TxtRefreshTime.Clear();
 
                 // --- LOAD SAVED SETTINGS ---
-                if (File.Exists(settingsPath))
+                if (File.Exists(ApplicationPaths.SettingsFile))
                 {
-                    var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(settingsPath));
+                    var settings = AppSettingsStore.Load();
 
                     var selected = sources?.FirstOrDefault(s => s.Name == settings?.SelectedSource);
                     
@@ -98,7 +95,7 @@ namespace AviationWeatherTool.Views
 
             catch (Exception ex)
             {
-                MessageBox.Show("Error loading sources:\n" + ex.Message);
+                ThemedDialogWindow.Show(this, "Could Not Load Sources", ex.Message, tone: ThemedDialogTone.Error);
             }
         }
 
@@ -106,18 +103,17 @@ namespace AviationWeatherTool.Views
 
         private void LoadSavedAirports()
         {
-            string settingsPath = Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                "Resources",
-                "Settings",
-                "AppSettings.json");
-
-            if (!File.Exists(settingsPath))
+            AppSettings settings;
+            try
             {
+                settings = AppSettingsStore.Load();
+            }
+            catch (Exception ex) when (ex is IOException or JsonException)
+            {
+                ThemedDialogWindow.Show(this, "Settings Error", $"Could not load saved airports: {ex.Message}", tone: ThemedDialogTone.Error);
                 return;
             }
 
-            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(settingsPath));
             if (settings?.SelectedIcaos == null || settings.SelectedIcaos.Count == 0)
             {
                 return;
@@ -140,14 +136,14 @@ namespace AviationWeatherTool.Views
             string icao = TxtSearchIcao.Text.Trim().ToUpperInvariant();
             if (icao.Length != 4)
             {
-                MessageBox.Show("ICAO must have exactly 4 characters.");
+                ThemedDialogWindow.Show(this, "Invalid ICAO", "ICAO must have exactly 4 characters.", tone: ThemedDialogTone.Warning);
                 return;
             }
 
             var airport = FindAirportByIcao(icao);
             if (airport == null)
             {
-                MessageBox.Show($"Airport {icao} was not found in the database.");
+                ThemedDialogWindow.Show(this, "Airport Not Found", $"Airport {icao} was not found in the database.", tone: ThemedDialogTone.Warning);
                 return;
             }
 
@@ -199,7 +195,7 @@ namespace AviationWeatherTool.Views
             string dbPath = GetDatabasePath("Airports.sqlite");
             if (!File.Exists(dbPath))
             {
-                MessageBox.Show("Database file Airports.sqlite was not found at:\n" + dbPath);
+                ThemedDialogWindow.Show(null, "Airport Database Missing", "Database file Airports.sqlite was not found at:\n" + dbPath, tone: ThemedDialogTone.Error);
                 return null;
             }
 
@@ -283,13 +279,13 @@ namespace AviationWeatherTool.Views
             {
                 if (!int.TryParse(TxtRefreshTime.Text, out refreshMinutes))
                 {
-                    MessageBox.Show("Refresh time must be a number.");
+                    ThemedDialogWindow.Show(this, "Invalid Refresh Time", "Refresh time must be a number.", tone: ThemedDialogTone.Warning);
                     return false;
                 }
 
                 if (refreshMinutes < 1 || refreshMinutes > 180)
                 {
-                    MessageBox.Show("Refresh time must be between 1 and 180 minutes.");
+                    ThemedDialogWindow.Show(this, "Invalid Refresh Time", "Refresh time must be between 1 and 180 minutes.", tone: ThemedDialogTone.Warning);
                     TxtRefreshTime.Clear();
                     TxtRefreshTime.Focus();
                     return false;
@@ -315,23 +311,23 @@ namespace AviationWeatherTool.Views
 
 
 
-            string path = Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                "Resources",
-                "Settings",
-                "AppSettings.json");
-
-            string json = JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(path, json);
+            try
+            {
+                AppSettingsStore.Save(settings);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                ThemedDialogWindow.Show(this, "Settings Error", $"Could not save settings: {ex.Message}", tone: ThemedDialogTone.Error);
+                return false;
+            }
 
             if (showSuccessMessage)
             {
-                MessageBox.Show("Settings saved.", "Success!");
+                ThemedDialogWindow.Show(this, "Settings Saved", "Settings were saved successfully.");
             }
 
             return true;
 
-            //MessageBox.Show("Settings saved.", "Success!");
         }
 
         private void ChbRefresTime_Checked(object sender, RoutedEventArgs e)
@@ -626,25 +622,19 @@ namespace AviationWeatherTool.Views
             }
         }
 
-        private void BtnOptions_Click(object sender, RoutedEventArgs e)
-        {
-            var options = new OptionsView { Owner = this };
-            options.ShowDialog();
-        }
-
-
         private void LoadSearchState()
         {
-            string settingsPath = Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                "Resources",
-                "Settings",
-                "AppSettings.json");
-
-            if (!File.Exists(settingsPath))
+            AppSettings settings;
+            try
+            {
+                settings = AppSettingsStore.Load();
+            }
+            catch (Exception ex) when (ex is IOException or JsonException)
+            {
+                ThemedDialogWindow.Show(this, "Settings Error", $"Could not load saved search settings: {ex.Message}", tone: ThemedDialogTone.Error);
                 return;
+            }
 
-            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(settingsPath));
             if (settings == null)
                 return;
 
@@ -693,12 +683,11 @@ namespace AviationWeatherTool.Views
                     await main.PopulateGridsFromDatabaseAsync(icaos);
                 }
 
-                //MessageBox.Show("Reports updated!", "Success!");
                 this.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}", "Error");
+                ThemedDialogWindow.Show(this, "Report Update Error", ex.Message, tone: ThemedDialogTone.Error);
             }
         }
 

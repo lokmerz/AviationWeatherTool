@@ -1,74 +1,402 @@
-﻿<Window x:Class="AviationWeatherTool.Views.OptionsView"
+<Window x:Class="AviationWeatherTool.Views.OptionsView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Options"
-        Width="460"
-        Height="240"
-        MinWidth="420"
-        MinHeight="220"
+        Width="980"
+        Height="840"
+        MinWidth="900"
+        MinHeight="560"
         Background="{DynamicResource WindowBackground}"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
-        Icon="/Resources/Icons/Settings.png">
+        ResizeMode="CanResize"
+        Icon="/Resources/Icons/Settings.png" FontSize="15">
 
     <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="190"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <Border Background="{DynamicResource PanelBackground}"
+        <Border Grid.Row="0" Grid.Column="0"
+                Padding="10"
                 CornerRadius="8"
-                Padding="16">
-            <StackPanel>
-                <TextBlock Text="Theme"
-                           FontSize="20"
-                           FontWeight="SemiBold"
-                           Margin="0,0,0,10"
-                           Foreground="{DynamicResource PrimaryText}"/>
-
-                <TextBlock Text="Switch between dark and light mode."
-                           Margin="0,0,0,14"
+                Background="{DynamicResource PanelBackground}">
+            <DockPanel LastChildFill="True">
+                <TextBlock DockPanel.Dock="Top"
+                           Text="OPTIONS"
+                           Margin="10,8,0,12"
+                           FontSize="12"
+                           FontWeight="Bold"
                            Foreground="{DynamicResource SecondaryText}"/>
+                <ListBox x:Name="OptionsNav"
+                         SelectionChanged="OptionsNav_SelectionChanged"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Foreground="{DynamicResource PrimaryText}"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+                            <Setter Property="Padding" Value="12,10"/>
+                            <Setter Property="Margin" Value="0,2"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="NavItemBorder"
+                                                Background="Transparent"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="1"
+                                                CornerRadius="5"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="NavItemBorder" Property="Background" Value="{DynamicResource TabHover}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="NavItemBorder" Property="Background" Value="{DynamicResource TabSelected}"/>
+                                                <Setter TargetName="NavItemBorder" Property="BorderBrush" Value="{DynamicResource TabBorder}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter TargetName="NavItemBorder" Property="Opacity" Value="0.5"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBoxItem Content="Appearance"/>
+                    <ListBoxItem Content="Weather Sources"/>
+                    <ListBoxItem Content="Units"/>
+                    <ListBoxItem Content="Font"/>
+                </ListBox>
+            </DockPanel>
+        </Border>
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Light"
-                               VerticalAlignment="Center"
-                               Margin="0,0,10,0"
-                               Foreground="{DynamicResource PrimaryText}"/>
+        <Border Grid.Row="0" Grid.Column="1"
+                Margin="12,0,0,0"
+                CornerRadius="8"
+                Background="{DynamicResource PanelBackground}">
+            <Grid>
+                <Grid x:Name="ThemePage" Margin="20">
+                    <StackPanel>
+                        <TextBlock Text="Appearance"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,10"
+                                   Foreground="{DynamicResource PrimaryText}"/>
+                        <TextBlock Text="Switch between dark and light mode. The selected theme is previewed immediately."
+                                   Margin="0,0,0,18"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SecondaryText}"/>
+                        <ToggleButton x:Name="ThemeToggle"
+                                      Width="82"
+                                      Height="30"
+                                      HorizontalAlignment="Left"
+                                      FontWeight="SemiBold"
+                                      Style="{StaticResource ThemeToggleButtonStyle}"
+                                      Checked="ThemeToggle_Checked"
+                                      Unchecked="ThemeToggle_Unchecked"/>
+                        <CheckBox x:Name="ChbAlwaysShowMenu"
+                                  Content="Always show menu bar"
+                                  IsChecked="True"
+                                  Margin="0,24,0,0"
+                                  Foreground="{DynamicResource PrimaryText}"/>
+                    </StackPanel>
+                </Grid>
 
-                    <ToggleButton x:Name="ThemeToggle"
-                                  Width="82"
-                                  Height="30"
-                                  Content="Dark"
-                                  FontWeight="SemiBold"
-                                  Style="{StaticResource ThemeToggleButtonStyle}"
-                                  Checked="ThemeToggle_Checked"
-                                  Unchecked="ThemeToggle_Unchecked"/>
+                <Grid x:Name="SourcesPage" Margin="14" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Configure where METAR and TAF reports are retrieved. Use {icao} where the airport code belongs."
+                               Margin="0,0,0,12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource SecondaryText}"/>
 
-                    <TextBlock x:Name="ThemeStateText"
-                               Margin="12,0,0,0"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource AccentGreen}"
-                               FontWeight="SemiBold"/>
-                </StackPanel>
-            </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                Margin="0,0,12,0"
+                                Padding="10"
+                                CornerRadius="6"
+                                Background="{DynamicResource CellBackground}">
+                            <DockPanel LastChildFill="True">
+                                <StackPanel DockPanel.Dock="Bottom"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,10,0,0">
+                                    <Button Content="Clear Form"
+                                            Width="100"
+                                            Margin="0,0,8,0"
+                                            Style="{StaticResource FlatButtonStyle}"
+                                            Click="BtnNewSource_Click"/>
+                                    <Button x:Name="BtnDeleteSource"
+                                            Content="Delete"
+                                            Width="72"
+                                            Style="{StaticResource FlatButtonStyle}"
+                                            Click="BtnDeleteSource_Click"/>
+                                </StackPanel>
+                                <ListBox x:Name="SourceList"
+                                         SelectionChanged="SourceList_SelectionChanged"
+                                         Background="{DynamicResource InputBackground}"
+                                         Foreground="{DynamicResource PrimaryText}"
+                                         BorderBrush="{DynamicResource InputBorderBrush}"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource PrimaryText}"/>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+
+                        <Grid Grid.Column="1" Margin="4,0,4,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Source name" Foreground="{DynamicResource PrimaryText}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtSourceName" Grid.Row="1" Margin="0,0,0,12"/>
+                            <TextBlock Grid.Row="2" Text="METAR URL" Foreground="{DynamicResource PrimaryText}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtMetarUrl" Grid.Row="3" Margin="0,0,0,12"/>
+                            <TextBlock Grid.Row="4" Text="TAF URL" Foreground="{DynamicResource PrimaryText}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtTafUrl" Grid.Row="5" Margin="0,0,0,8"/>
+                            <TextBlock Grid.Row="6"
+                                       Text="Both URLs must use HTTP or HTTPS and include the {icao} placeholder. Changes are saved immediately when added or updated."
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SecondaryText}"/>
+                            <Button x:Name="BtnSaveSource"
+                                    Grid.Row="7"
+                                    Content="Add Source"
+                                    Width="130"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource FlatButtonStyle}"
+                                    Click="BtnSaveSource_Click"/>
+                        </Grid>
+                    </Grid>
+
+                    <TextBlock x:Name="TxtSourceStatus"
+                               Grid.Row="2"
+                               Margin="2,10,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource SecondaryText}"/>
+                </Grid>
+
+                <Grid x:Name="UnitsPage" Margin="14" Visibility="Collapsed">
+                    <Grid.Resources>
+                        <Style TargetType="RadioButton">
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+                        </Style>
+                    </Grid.Resources>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Units" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryText}"/>
+                        <TextBlock Text="Choose how measurements and times are displayed. Changes take effect when you click Apply."
+                                   Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SecondaryText}"/>
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <WrapPanel>
+                            <GroupBox Header="Visibility" Width="330" Margin="0,0,10,10"
+                                      Foreground="{DynamicResource PrimaryText}"
+                                      Background="{DynamicResource PanelBackground}"
+                                      BorderBrush="{DynamicResource GroupBoxBorderBrush}">
+                                <StackPanel Margin="8">
+                                    <RadioButton GroupName="VisibilityUnit" Tag="m" Content="Metres (m)"/>
+                                    <RadioButton GroupName="VisibilityUnit" Tag="km" Content="Kilometres (km)"/>
+                                    <RadioButton GroupName="VisibilityUnit" Tag="ft" Content="Feet (ft)"/>
+                                    <RadioButton GroupName="VisibilityUnit" Tag="mi" Content="Miles (mi)"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Elevation" Width="330" Margin="0,0,10,10"
+                                      Foreground="{DynamicResource PrimaryText}"
+                                      Background="{DynamicResource PanelBackground}"
+                                      BorderBrush="{DynamicResource GroupBoxBorderBrush}">
+                                <StackPanel Margin="8">
+                                    <RadioButton GroupName="ElevationUnit" Tag="m" Content="Metres (m)"/>
+                                    <RadioButton GroupName="ElevationUnit" Tag="km" Content="Kilometres (km)"/>
+                                    <RadioButton GroupName="ElevationUnit" Tag="ft" Content="Feet (ft)"/>
+                                    <RadioButton GroupName="ElevationUnit" Tag="mi" Content="Miles (mi)"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Cloud height" Width="330" Margin="0,0,10,10"
+                                      Foreground="{DynamicResource PrimaryText}"
+                                      Background="{DynamicResource PanelBackground}"
+                                      BorderBrush="{DynamicResource GroupBoxBorderBrush}">
+                                <StackPanel Margin="8">
+                                    <RadioButton GroupName="CloudHeightUnit" Tag="m" Content="Metres (m)"/>
+                                    <RadioButton GroupName="CloudHeightUnit" Tag="km" Content="Kilometres (km)"/>
+                                    <RadioButton GroupName="CloudHeightUnit" Tag="ft" Content="Feet (ft)"/>
+                                    <RadioButton GroupName="CloudHeightUnit" Tag="mi" Content="Miles (mi)"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Wind speed" Width="330" Margin="0,0,10,10"
+                                      Foreground="{DynamicResource PrimaryText}"
+                                      Background="{DynamicResource PanelBackground}"
+                                      BorderBrush="{DynamicResource GroupBoxBorderBrush}">
+                                <StackPanel Margin="8">
+                                    <RadioButton GroupName="WindSpeedUnit" Tag="m/s" Content="Metres per second (m/s)"/>
+                                    <RadioButton GroupName="WindSpeedUnit" Tag="km/h" Content="Kilometres per hour (km/h)"/>
+                                    <RadioButton GroupName="WindSpeedUnit" Tag="kt" Content="Knots (kt)"/>
+                                    <RadioButton GroupName="WindSpeedUnit" Tag="mph" Content="Miles per hour (mph)"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Temperature" Width="330" Margin="0,0,10,10"
+                                      Foreground="{DynamicResource PrimaryText}"
+                                      Background="{DynamicResource PanelBackground}"
+                                      BorderBrush="{DynamicResource GroupBoxBorderBrush}">
+                                <StackPanel Margin="8">
+                                    <RadioButton GroupName="TemperatureUnit" Tag="C" Content="Celsius (°C)"/>
+                                    <RadioButton GroupName="TemperatureUnit" Tag="F" Content="Fahrenheit (°F)"/>
+                                    <RadioButton GroupName="TemperatureUnit" Tag="K" Content="Kelvin (K)"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Pressure" Width="330" Margin="0,0,10,10"
+                                      Foreground="{DynamicResource PrimaryText}"
+                                      Background="{DynamicResource PanelBackground}"
+                                      BorderBrush="{DynamicResource GroupBoxBorderBrush}">
+                                <StackPanel Margin="8">
+                                    <RadioButton GroupName="PressureUnit" Tag="hPa" Content="Hectopascals (hPa)"/>
+                                    <RadioButton GroupName="PressureUnit" Tag="mmHg" Content="Millimetres of mercury (mmHg)"/>
+                                    <RadioButton GroupName="PressureUnit" Tag="inHg" Content="Inches of mercury (inHg)"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Time zone" Width="330" Margin="0,0,10,10"
+                                      Foreground="{DynamicResource PrimaryText}"
+                                      Background="{DynamicResource PanelBackground}"
+                                      BorderBrush="{DynamicResource GroupBoxBorderBrush}">
+                                <StackPanel Margin="8">
+                                    <RadioButton GroupName="TimeZone" Tag="UTC" Content="UTC"/>
+                                    <RadioButton GroupName="TimeZone" Tag="Local" Content="Local time"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Time format" Width="330" Margin="0,0,10,10"
+                                      Foreground="{DynamicResource PrimaryText}"
+                                      Background="{DynamicResource PanelBackground}"
+                                      BorderBrush="{DynamicResource GroupBoxBorderBrush}">
+                                <StackPanel Margin="8">
+                                    <RadioButton GroupName="TimeFormat" Tag="DayTime" Content="Day of month and time (28 Nov, 14:30)"/>
+                                    <RadioButton GroupName="TimeFormat" Tag="Full" Content="Full date and time (28 Nov 2026, 14:30)"/>
+                                </StackPanel>
+                            </GroupBox>
+                        </WrapPanel>
+                    </ScrollViewer>
+                    <TextBlock x:Name="UnitsStatus" Grid.Row="2" Margin="2,8,0,0"
+                               Text="Unit choices affect displayed values; original METAR and TAF reports remain unchanged."
+                               TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}"/>
+                </Grid>
+
+                <Grid x:Name="FontPage" Margin="20" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Font" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryText}"/>
+                        <TextBlock Text="Choose the font family and overall text size used throughout the application."
+                                   Margin="0,4,0,18" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SecondaryText}"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Font family" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource PrimaryText}"/>
+                        <ComboBox x:Name="FontFamilyCombo" Grid.Column="1"
+                                  Height="32" Margin="0,0,0,14"
+                                  DisplayMemberPath="Source"
+                                  SelectionChanged="FontFamilyCombo_SelectionChanged"/>
+                        <TextBlock Grid.Row="1" Text="Font size" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource PrimaryText}"/>
+                        <Slider x:Name="FontSizeSlider" Grid.Row="1" Grid.Column="1"
+                                Minimum="15" Maximum="24" Value="15" TickFrequency="1"
+                                IsSnapToTickEnabled="True" TickPlacement="BottomRight"
+                                ValueChanged="FontSizeSlider_ValueChanged"/>
+                        <TextBlock x:Name="FontSizeValue" Grid.Row="1" Grid.Column="2"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right"
+                                   Foreground="{DynamicResource PrimaryText}"/>
+                        <Button Grid.Row="2" Grid.Column="1" Content="Default Font" Width="128" Height="32"
+                                Margin="0,4,0,0" HorizontalAlignment="Left"
+                                Style="{StaticResource FlatButtonStyle}"
+                                Click="DefaultFont_Click"/>
+                    </Grid>
+                    <Border Grid.Row="3" Margin="0,0,0,12" Padding="22"
+                            CornerRadius="8" BorderThickness="1"
+                            BorderBrush="{DynamicResource TabBorder}"
+                            Background="{DynamicResource CellBackground}">
+                        <StackPanel>
+                            <TextBlock Text="Preview" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SecondaryText}"/>
+                            <TextBlock x:Name="FontPreviewTitle" Text="Aviation weather at a glance"
+                                       FontSize="22" FontWeight="SemiBold" Margin="0,10,0,6"
+                                       Foreground="{DynamicResource PrimaryText}"/>
+                            <TextBlock x:Name="FontPreviewBody"
+                                       Text="METAR LDZA 121200Z 24008KT 9999 SCT025 18/10 Q1018"
+                                       TextWrapping="Wrap" FontSize="14"
+                                       Foreground="{DynamicResource PrimaryText}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
         </Border>
 
         <StackPanel Grid.Row="1"
+                    Grid.ColumnSpan="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="0,14,0,0">
             <Button Content="Apply"
                     Width="90"
+                    Height="30"
                     Margin="0,0,8,0"
                     Style="{StaticResource FlatButtonStyle}"
                     Click="BtnApply_Click"/>
             <Button Content="Close"
                     Width="90"
+                    Height="30"
                     Style="{StaticResource FlatButtonStyle}"
                     Click="BtnClose_Click"/>
         </StackPanel>
     </Grid>
 </Window>
-

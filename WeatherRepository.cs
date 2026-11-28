@@ -1,7 +1,6 @@
 using Microsoft.Data.Sqlite;
 using System;
 using System.Globalization;
-using System.IO;
 
 namespace AviationWeatherTool
 {
@@ -11,13 +10,7 @@ namespace AviationWeatherTool
 
         public WeatherRepository()
         {
-            var dbPath = DatabasePaths.GetDatabasePath("WeatherData.sqlite");
-
-            if (!File.Exists(dbPath))
-            {
-                using (File.Create(dbPath)) { }
-            }
-
+            var dbPath = DatabasePaths.Weather;
             _connectionString = $"Data Source={dbPath}";
             EnsureTables();
         }
@@ -57,7 +50,7 @@ namespace AviationWeatherTool
             command.ExecuteNonQuery();
         }
 
-        public MetarRecord? GetLatestMetar(string icao)
+        public MetarRecord? GetLatestMetar(string icao, string? source = null)
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
@@ -67,16 +60,18 @@ namespace AviationWeatherTool
                 SELECT RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid
                 FROM Metar
                 WHERE Icao = @icao
+                    AND (@source IS NULL OR Source = @source COLLATE NOCASE)
                 ORDER BY FetchedUtc DESC
                 LIMIT 1;";
 
             cmd.Parameters.AddWithValue("@icao", icao);
+            cmd.Parameters.AddWithValue("@source", (object?)source ?? DBNull.Value);
 
             using var reader = cmd.ExecuteReader();
             return reader.Read() ? ReadRecord(icao, reader) : null;
         }
 
-        public MetarRecord? GetLatestTaf(string icao)
+        public MetarRecord? GetLatestTaf(string icao, string? source = null)
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
@@ -86,9 +81,11 @@ namespace AviationWeatherTool
                 SELECT RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid
                 FROM Taf
                 WHERE Icao = @icao
+                    AND (@source IS NULL OR Source = @source COLLATE NOCASE)
                 ORDER BY FetchedUtc DESC
                 LIMIT 1;";
             cmd.Parameters.AddWithValue("@icao", icao);
+            cmd.Parameters.AddWithValue("@source", (object?)source ?? DBNull.Value);
 
             using var reader = cmd.ExecuteReader();
             return reader.Read() ? ReadRecord(icao, reader) : null;
@@ -106,11 +103,6 @@ namespace AviationWeatherTool
 
         private void SaveReport(string tableName, string icao, string raw, string source)
         {
-            if (IsDuplicateLatest(tableName, icao, raw, source))
-            {
-                return;
-            }
-
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
@@ -118,48 +110,32 @@ namespace AviationWeatherTool
             cmd.CommandText = $@"
                 INSERT INTO {tableName}
                 (Icao, RawText, IssuedUtc, FetchedUtc, ParsedJson, Source, IsValid)
-                VALUES
-                (@icao, @raw, @issuedUtc, @fetchedUtc, @parsedJson, @source, @isValid);";
+                SELECT @icao, @raw, @issuedUtc, @fetchedUtc, @parsedJson, @source, @isValid
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM (
+                        SELECT RawText, Source
+                        FROM {tableName}
+                        WHERE Icao = @icao
+                        ORDER BY FetchedUtc DESC
+                        LIMIT 1
+                    ) AS latest
+                    WHERE latest.RawText = @raw AND latest.Source = @source COLLATE NOCASE
+                );";
 
-            cmd.Parameters.AddWithValue("@icao", icao);
+            cmd.Parameters.AddWithValue("@icao", icao.Trim().ToUpperInvariant());
             cmd.Parameters.AddWithValue("@raw", raw);
 
-            var now = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
-            cmd.Parameters.AddWithValue("@issuedUtc", now);
-            cmd.Parameters.AddWithValue("@fetchedUtc", now);
+            var fetchedUtc = DateTime.UtcNow;
+            var issuedUtc = ReportTimestampParser.TryParseIssueTime(raw, fetchedUtc, out var parsedIssueTime)
+                ? parsedIssueTime
+                : fetchedUtc;
+            cmd.Parameters.AddWithValue("@issuedUtc", issuedUtc.ToString("o", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("@fetchedUtc", fetchedUtc.ToString("o", CultureInfo.InvariantCulture));
             cmd.Parameters.AddWithValue("@parsedJson", DBNull.Value);
             cmd.Parameters.AddWithValue("@source", source);
             cmd.Parameters.AddWithValue("@isValid", true);
 
             cmd.ExecuteNonQuery();
-        }
-
-        private bool IsDuplicateLatest(string tableName, string icao, string raw, string source)
-        {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-
-            var cmd = connection.CreateCommand();
-            cmd.CommandText = $@"
-                SELECT RawText, Source
-                FROM {tableName}
-                WHERE Icao = @icao
-                ORDER BY FetchedUtc DESC
-                LIMIT 1;";
-
-            cmd.Parameters.AddWithValue("@icao", icao);
-
-            using var reader = cmd.ExecuteReader();
-            if (!reader.Read())
-            {
-                return false;
-            }
-
-            var latestRaw = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
-            var latestSource = reader.IsDBNull(1) ? string.Empty : reader.GetString(1);
-
-            return string.Equals(latestRaw, raw, StringComparison.Ordinal)
-                && string.Equals(latestSource, source, StringComparison.OrdinalIgnoreCase);
         }
 
         private static MetarRecord ReadRecord(string icao, SqliteDataReader reader)
@@ -187,7 +163,7 @@ namespace AviationWeatherTool
                 return parsed;
             }
 
-            return DateTime.UtcNow;
+            return DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc);
         }
     }
 }

@@ -6,18 +6,26 @@ namespace AviationWeatherTool
 
     public static class DatabasePaths
     {
-        public static string Airports =>
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "airports.sqlite");
+        public static string Airports => ApplicationPaths.AirportsDatabaseFile;
 
-        public static string Weather =>
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "WeatherData.sqlite");
+        public static string Weather => ApplicationPaths.WeatherDatabaseFile;
 
 
 
         public static string GetDatabasePath(string dbName)
         {
-            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, dbName);
+            if (string.Equals(dbName, "WeatherData.sqlite", StringComparison.OrdinalIgnoreCase))
+            {
+                return Weather;
+            }
 
+            if (string.Equals(dbName, "airports.sqlite", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(dbName, "Airports.sqlite", StringComparison.OrdinalIgnoreCase))
+            {
+                return Airports;
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(dbName), dbName, "Unknown database file.");
         }
     }
 

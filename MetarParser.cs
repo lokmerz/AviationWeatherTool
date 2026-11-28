@@ -11,10 +11,10 @@ namespace AviationWeatherTool
         private static readonly Regex TimeRegex = new(@"^(?<day>\d{2})(?<hour>\d{2})(?<minute>\d{2})Z$", RegexOptions.Compiled);
         private static readonly Regex WindRegex = new(@"^(?<dir>\d{3}|VRB)(?<speed>\d{2,3})(G(?<gust>\d{2,3}))?KT$", RegexOptions.Compiled);
         private static readonly Regex VariableWindRegex = new(@"^(?<from>\d{3})V(?<to>\d{3})$", RegexOptions.Compiled);
-        private static readonly Regex VisibilityRegex = new(@"^(\d{4}|\d+SM)$", RegexOptions.Compiled);
+        private static readonly Regex VisibilityRegex = new(@"^(?:\d{4}|(?:M|P)?\d+(?:/\d+)?SM)$", RegexOptions.Compiled);
         private static readonly Regex RvrRegex = new(@"^R\d{2}[LCR]?/", RegexOptions.Compiled);
         private static readonly Regex WeatherRegex = new(@"^(-|\+|VC)?[A-Z]{2,8}$", RegexOptions.Compiled);
-        private static readonly Regex CloudRegex = new(@"^(FEW|SCT|BKN|OVC|VV|NSC|SKC)\d{3}([A-Z/]{2,3})?$", RegexOptions.Compiled);
+        private static readonly Regex CloudRegex = new(@"^(?:(?:FEW|SCT|BKN|OVC|VV)(?:\d{3}|///)(?:[A-Z/]{2,3})?|NSC|SKC|NCD|CLR)$", RegexOptions.Compiled);
         private static readonly Regex TempDewRegex = new(@"^(?<temp>M?(?:[0-5]?\d))/(?<dew>M?(?:[0-5]?\d))$", RegexOptions.Compiled);
         private static readonly Regex QnhRegex = new(@"^(Q\d{4}|A\d{4})$", RegexOptions.Compiled);
 
@@ -38,7 +38,7 @@ namespace AviationWeatherTool
                 return model;
             }
 
-            var tokens = rawText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var tokens = rawText.Trim().TrimEnd('=').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             if (tokens.Length == 0)
             {
                 return model;
@@ -51,6 +51,11 @@ namespace AviationWeatherTool
                 i++;
             }
 
+            if (i < tokens.Length && tokens[i] == "COR")
+            {
+                model.ReportModifier = tokens[i++];
+            }
+
             if (i < tokens.Length && tokens[i].Length == 4 && tokens[i].All(char.IsLetter))
             {
                 model.Icao = tokens[i++];
@@ -61,15 +66,17 @@ namespace AviationWeatherTool
                 var timeMatch = TimeRegex.Match(tokens[i]);
                 if (timeMatch.Success)
                 {
-                    model.IssuedUtc = ParseTime(timeMatch, issuedUtc);
+                    model.IssuedUtc = ParseTime(tokens[i], issuedUtc);
                     model.Time = tokens[i];
                     i++;
                 }
             }
 
-            if (i < tokens.Length && (tokens[i] == "AUTO" || tokens[i] == "COR"))
+            while (i < tokens.Length && (tokens[i] == "AUTO" || tokens[i] == "COR"))
             {
-                model.ReportModifier = tokens[i++];
+                model.ReportModifier = string.IsNullOrEmpty(model.ReportModifier)
+                    ? tokens[i++]
+                    : $"{model.ReportModifier} {tokens[i++]}";
             }
 
             if (i < tokens.Length)
@@ -91,6 +98,13 @@ namespace AviationWeatherTool
                 model.Cavok = true;
                 model.Visibility = "CAVOK";
                 i++;
+            }
+            else if (i + 1 < tokens.Length &&
+                     int.TryParse(tokens[i], out _) &&
+                     Regex.IsMatch(tokens[i + 1], @"^\d+/\d+SM$", RegexOptions.CultureInvariant))
+            {
+                model.Visibility = $"{tokens[i]} {tokens[i + 1]}";
+                i += 2;
             }
             else if (i < tokens.Length && VisibilityRegex.IsMatch(tokens[i]))
             {
@@ -128,7 +142,9 @@ namespace AviationWeatherTool
 
             if (i < tokens.Length && TempDewRegex.IsMatch(tokens[i]))
             {
-                model.Temperature = tokens[i];
+                var temperatureAndDewPoint = TempDewRegex.Match(tokens[i]);
+                model.Temperature = NormalizeTemperature(temperatureAndDewPoint.Groups["temp"].Value);
+                model.DewPoint = NormalizeTemperature(temperatureAndDewPoint.Groups["dew"].Value);
                 i++;
             }
 
@@ -194,33 +210,20 @@ namespace AviationWeatherTool
 
         }
 
-        /*private static void ParseTemperature(string token, ParsedMetar model)
+        private static string NormalizeTemperature(string value)
         {
-            var match = TempDewRegex.Match(token);
-            if (!match.Success)
-            {
-                return;
-            }
+            return value.Replace("M", "-", StringComparison.Ordinal);
+        }
 
-            model.Temperature = match.Groups["temp"].Value.Replace("M", "-");
-            model.DewPoint = match.Groups["dew"].Value.Replace("M", "-");
-        }*/
-
-        private static DateTime ParseTime(Match match, DateTime fallback)
+        private static DateTime ParseTime(string token, DateTime fallback)
         {
-            var day = int.Parse(match.Groups["day"].Value);
-            var hour = int.Parse(match.Groups["hour"].Value);
-            var minute = int.Parse(match.Groups["minute"].Value);
+            var basis = fallback == default ? DateTime.UtcNow : fallback;
+            if (ReportTimestampParser.TryParseIssueTime(token, basis, out var issueTimeUtc))
+            {
+                return issueTimeUtc;
+            }
 
-            var basis = fallback == default ? DateTime.UtcNow : fallback.ToUniversalTime();
-            try
-            {
-                return new DateTime(basis.Year, basis.Month, day, hour, minute, 0, DateTimeKind.Utc);
-            }
-            catch
-            {
-                return basis;
-            }
+            return basis;
         }
 
         private static bool IsTrendStart(string token)
