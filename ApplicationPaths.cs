@@ -7,9 +7,14 @@ public static class ApplicationPaths
 {
     private static readonly object MigrationLock = new();
 
-    public static string UserDataDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "AviationWeatherTool");
+    public static bool IsPortable =>
+        File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "portable.mode"));
+
+    public static string UserDataDirectory => IsPortable
+        ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data")
+        : Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "AviationWeatherTool");
 
     public static string SourcesFile => GetUserFile("Sources.json");
 
