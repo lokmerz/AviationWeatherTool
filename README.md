@@ -58,6 +58,17 @@ Run the parser and data regression checks with:
 dotnet run --project Tests/RegressionTests/RegressionTests.csproj -c Release
 ```
 
+## Publishing a Release
+
+Push a semantic-version tag such as `v1.0.0` to trigger the GitHub Actions release workflow:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow runs the regression checks, builds the self-contained Windows x64 installer and portable ZIP, and attaches both files to a GitHub Release. The portable ZIP includes `portable.mode`; users should extract it to a writable folder before launching the application.
+
 ## Data and Storage
 
 The application uses local SQLite databases for airport and weather/dictionary data. No SQL Server connection is required. Weather reports are requested from the configured HTTP sources.

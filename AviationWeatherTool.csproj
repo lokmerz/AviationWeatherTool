@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <Compile Remove="Tests/**/*.cs" />
+    <Compile Remove="artifacts/**/*.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,15 +35,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Resources\Icons\WeatherWorld.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Update="Resources\Settings\AppSettings.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="Resources\Settings\WeatherSource.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
   </ItemGroup>
 
   <ItemGroup>

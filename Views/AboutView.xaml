@@ -34,6 +34,16 @@
                     <TextBlock x:Name="VersionText"
                                Margin="0,4,0,0"
                                Foreground="{DynamicResource SecondaryText}"/>
+                    <TextBlock Text="Author: Zvonimir Lokmer"
+                               Margin="0,2,0,0"
+                               Foreground="{DynamicResource SecondaryText}"/>
+                    <TextBlock Margin="0,2,0,0"
+                               Foreground="{DynamicResource SecondaryText}">
+                        <Run Text="Email: "/>
+                        <Hyperlink NavigateUri="mailto:lokmerz@gmail.com"
+                                   RequestNavigate="EmailLink_RequestNavigate"
+                                   Foreground="{DynamicResource AccentGreen}">lokmerz@gmail.com</Hyperlink>
+                    </TextBlock>
                 </StackPanel>
             </DockPanel>
         </Border>

@@ -1,5 +1,9 @@
 # Distribution packages
 
+## GitHub Releases
+
+The repository's GitHub Actions workflow builds and attaches both distribution packages when a semantic-version tag (for example, `v1.0.0`) is pushed. The release version is taken from the tag. See the root README for the tag-push command.
+
 ## Installed version
 
 1. Publish `win-x64-self-contained.pubxml` in Release configuration.

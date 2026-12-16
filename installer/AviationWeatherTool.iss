@@ -1,5 +1,7 @@
 #define AppName "Aviation Weather Tool"
+#ifndef AppVersion
 #define AppVersion "1.0.0"
+#endif
 #define AppPublisher "Aviation Weather Tool"
 #define AppExeName "AviationWeatherTool.exe"
 
